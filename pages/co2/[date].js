@@ -16,14 +16,14 @@ import { parse, format } from 'date-fns'
 import Layout from '../../layouts/layout'
 import Shield from '../../components/shield'
 import { getCo2Data, getCo2ByDate } from '../../lib/api'
-import { DATE_FORMAT, DEFAULT_DATE, WEBSITE_URL } from '../../lib/constants'
+import { DATE_FORMAT, DEFAULT_DATE, SITE_NAME, WEBSITE_URL } from '../../lib/constants'
 
 const CO2Page = ({ date, ppm, difference, latest }) => {
   const pageUrl = `${WEBSITE_URL}/co2/${date}`
   const pageUrlEncoded = encodeURIComponent(pageUrl)
   const shareTextEncoded = encodeURIComponent(`My CO₂ birthdate is ${ppm} ppm. Today we are at ${latest.ppm} ppm. That's a change of ${difference}%!`)
-  const codeHtml = `<img src="${WEBSITE_URL}/shields/${date}.svg" alt="${WEBSITE_URL} Shield for ${date}." />`
-  const codeMarkdown = `![${WEBSITE_URL} Shield for ${date}.](${WEBSITE_URL}/shields/${date}.svg)`
+  const codeHtml = `<img src="${WEBSITE_URL}/shields/${date}.svg" alt="${SITE_NAME} Shield for ${date}." />`
+  const codeMarkdown = `![${SITE_NAME} Shield for ${date}.](${WEBSITE_URL}/shields/${date}.svg)`
 
   const [snackbarVisibility, setSnackbarVisibility] = useState(false)
   const handleCloseSnackbar = () => {
