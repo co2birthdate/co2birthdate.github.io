@@ -1,46 +1,39 @@
 import Head from 'next/head'
-import Router, { useRouter } from 'next/router'
+import Router from 'next/router'
+import localFont from 'next/font/local'
 import NProgress from 'nprogress'
-import { AnimatePresence } from 'motion/react'
-import { AppCacheProvider } from '@mui/material-nextjs/v16-pagesRouter'
-import { AppContextProvider } from '../providers/appContextService'
-import theme from '../layouts/theme'
-import CssStyles from '../assets/jss/styles'
-import { BASE_PATH } from '../lib/constants'
+import { MotionConfig } from 'motion/react'
+import '../styles/globals.css'
+
+// Inter (OFL-1.1), self-hosted from @fontsource-variable/inter: latin subset, weight and optical-size
+// axes, so large headings get the Display cut. next/font adds a size-adjusted fallback (no shift).
+const inter = localFont({
+  src: '../node_modules/@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2',
+  weight: '100 900',
+  display: 'swap',
+  variable: '--font-inter',
+})
 
 const NoLayout = ({ children }) => children
-
-// motion
-function handleExitComplete() {
-  if (typeof window !== 'undefined') {
-    window.scrollTo({ top: 0 })
-  }
-}
 
 // nprogress
 Router.events.on('routeChangeStart', () => NProgress.start())
 Router.events.on('routeChangeComplete', () => NProgress.done())
 Router.events.on('routeChangeError', () => NProgress.done())
 
-export default function App(props) {
-  const { Component, pageProps, err } = props
+export default function App({ Component, pageProps, err }) {
   const Layout = Component.Layout || NoLayout
-  const router = useRouter()
 
   return (
-    <AppCacheProvider {...props}>
-      <AppContextProvider theme={theme}>
-        <Head>
-          <meta name="viewport" content="minimum-scale=1, initial-scale=1, width=device-width" />
-          <link rel="stylesheet" type="text/css" href={`${BASE_PATH}/css/nprogress.css`} />
-        </Head>
-        <CssStyles />
+    <MotionConfig reducedMotion="user">
+      <Head>
+        <meta name="viewport" content="minimum-scale=1, initial-scale=1, width=device-width" />
+      </Head>
+      <div className={`app ${inter.variable}`}>
         <Layout>
-          <AnimatePresence mode="wait" onExitComplete={handleExitComplete}>
-            <Component {...pageProps} err={err} key={router.pathname} />
-          </AnimatePresence>
+          <Component {...pageProps} err={err} />
         </Layout>
-      </AppContextProvider>
-    </AppCacheProvider>
+      </div>
+    </MotionConfig>
   )
 }

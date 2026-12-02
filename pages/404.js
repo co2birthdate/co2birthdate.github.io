@@ -1,40 +1,21 @@
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import Typography from '@mui/material/Typography'
-import KeyboardBackspaceOutlinedIcon from '@mui/icons-material/KeyboardBackspaceOutlined'
+import Link from 'next/link'
 import Layout from '../layouts/layout'
+import SlideArrow from '../components/ui/slide-arrow'
 
+// "Get back" goes to the home page: history.back() leaves the site when the 404 came from an
+// outside link.
 const NotFound = () => (
-  <Box
-    component="section"
-    sx={{
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'center',
-      alignItems: 'center',
-      textAlign: 'center',
-      minHeight: '20vh',
-      py: 3,
-    }}
-  >
-    <Typography component="h1" variant="h3" gutterBottom>
-      404
-    </Typography>
-    <Typography color="textSecondary" sx={{ mb: 2 }}>
-      This page could not be found.
-    </Typography>
-    <Box sx={{ mb: 2 }}>
-      <Button
-        color="primary"
-        variant="text"
-        autoFocus onClick={() => {
-          history.back()
-        }}
-      >
-        <KeyboardBackspaceOutlinedIcon /> Get back
-      </Button>
-    </Box>
-  </Box>
+  <section className="notfound">
+    <div className="wrap">
+      <h1 className="t-h2">404</h1>
+      <p className="muted">This page could not be found.</p>
+      <p className="mt-4">
+        <Link className="text-btn" href="/">
+          <SlideArrow direction="back" /> Get back
+        </Link>
+      </p>
+    </div>
+  </section>
 )
 
 NotFound.Layout = (props) => Layout({ ...props, title: 'Error 404' })

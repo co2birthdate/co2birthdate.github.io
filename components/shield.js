@@ -1,8 +1,10 @@
-const Shield = ({ birthvalue, currentvalue, percentchange }) => (
+const Shield = ({ birthvalue, currentvalue, percentchange, className }) => (
   <svg
+    className={className}
     xmlns="http://www.w3.org/2000/svg"
     width="427"
     height="20"
+    viewBox="0 0 427 20"
     role="img"
     aria-label={`born ${birthvalue} ppm CO₂: today we are ${percentchange}% higher`}
   >

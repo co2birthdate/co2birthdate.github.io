@@ -1,13 +1,10 @@
 import Head from 'next/head'
-import Container from '@mui/material/Container'
 import { Fragment } from 'react'
 
 import Nav from './nav'
 import { FooterSection, Copyright } from './footer'
 
-// Check out the documentation for Configuring your Layout for more information:
-// - https://react-md.dev/guides/configuring-your-layout
-const Layout = ({ children, meta=[], title = 'CO₂ Birthdate!' }) => (
+const Layout = ({ children, meta = [], title = 'CO₂ Birthdate!', before = null }) => (
   <>
     <Head>
       <title>{title}</title>
@@ -19,18 +16,17 @@ const Layout = ({ children, meta=[], title = 'CO₂ Birthdate!' }) => (
       ))}
     </Head>
 
-    <Container component="header" id="header" maxWidth="lg">
-      <Nav />
-    </Container>
+    {before}
+    <Nav />
 
-    <Container component="main" maxWidth="lg">
-      {children}
-    </Container>
+    <main>{children}</main>
 
-    <Container component="footer" id="footer" maxWidth="lg">
-      <FooterSection />
-      <Copyright className="copyright" />
-    </Container>
+    <footer className="site-footer" id="footer">
+      <div className="wrap">
+        <FooterSection />
+        <Copyright />
+      </div>
+    </footer>
   </>
 )
 
