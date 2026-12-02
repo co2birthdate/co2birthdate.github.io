@@ -7,21 +7,23 @@ import Layout from '../layouts/layout'
 const NotFound = () => (
   <Box
     component="section"
-    display="flex"
-    flexDirection="column"
-    justifyContent="center"
-    alignItems="center"
-    align="center"
-    minHeight="20vh"
-    py={3}
+    sx={{
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'center',
+      alignItems: 'center',
+      textAlign: 'center',
+      minHeight: '20vh',
+      py: 3,
+    }}
   >
     <Typography component="h1" variant="h3" gutterBottom>
       404
     </Typography>
-    <Typography color="textSecondary" paragraph>
+    <Typography color="textSecondary" sx={{ mb: 2 }}>
       This page could not be found.
     </Typography>
-    <Box mb={2}>
+    <Box sx={{ mb: 2 }}>
       <Button
         color="primary"
         variant="text"

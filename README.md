@@ -19,7 +19,7 @@ git submodule foreach git pull origin master
 
 ### Prerequisites
 
-- [Node.js v17+](https://nodejs.org/en/download/current/)
+- [Node.js v20.9+](https://nodejs.org/en/download/)
 
 ### Run website locally
 
@@ -32,7 +32,7 @@ then run
 npm run dev
 ```
 which will get a localhost up and running for development.  
-Navigate to [localhost:3000](http://localhost:3000) in your browser to see it in action/develop in the browser.
+Navigate to [localhost:3000/website](http://localhost:3000/website) in your browser to see it in action/develop in the browser.
 
 ### To generate the site as static content
 
@@ -42,7 +42,7 @@ npm run export
 ```
 Because of the number of static pages, this can take some time.
 
-To preview the website loaded from static resources
+To preview the website loaded from static resources (at [localhost:3000/website](http://localhost:3000/website))
 ```
 npm start
 ```

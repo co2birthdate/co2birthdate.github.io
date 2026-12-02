@@ -34,3 +34,4 @@ yarn-*.log*
 
 # vercel
 .vercel
+/.preview/

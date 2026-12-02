@@ -6,19 +6,19 @@ import GitHubIcon from '@mui/icons-material/GitHub'
 // import SvgIcon from '@mui/material/SvgIcon'
 
 // import WtfplSvg from '../assets/svg/wtfpl.svg'
-import LogoSvg from '../assets/svg/co2logo.svg'
+import LogoSvg from '../components/co2logo'
 import Link from '../components/common/link'
 
 const Nav = () => (
-  <Box component="nav" pt={1} pb={3}>
-    <Grid container spacing={3} justify="space-between" alignItems="center">
-      <Grid item xs={3}>
+  <Box component="nav" sx={{ pt: 1, pb: 3 }}>
+    <Grid container spacing={3} sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
+      <Grid size={3}>
         {/*<Link href="/" as={process.env.BACKEND_URL + '/'}>*/}
         <Link href="/">
           <LogoSvg height="64" width="64" />
         </Link>
       </Grid>
-      <Grid item xs={3} align="right">
+      <Grid size={3} sx={{ textAlign: 'right' }}>
         <MuiLink
           href="https://github.com/co2birthdate"
           title="co2birthdate open-source"

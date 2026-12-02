@@ -1,8 +1,10 @@
 import { createTheme } from '@mui/material/styles'
 
-const options = {
+// MUI v4-style keys (`overrides`, `palette.type`, `typography.useNextVariants`) were
+// ignored by MUI 5 and had no effect on the live site, so they are not carried over.
+const theme = createTheme({
   palette: {
-    type: 'light',
+    mode: 'light',
     primary: {
       light: '#ceead6',
       main: '#1e8e3e',
@@ -15,31 +17,6 @@ const options = {
       default: '#fff',
     },
   },
-  typography: {
-    useNextVariants: true,
-  },
-  overrides: {
-    MuiButton: {
-      root: {
-        textTransform: 'none',
-      },
-    },
-    MuiLink: {
-      underlineHover: {
-        '&:hover': {
-          color: '#137333',
-        },
-      },
-      underlineNone: {
-        '&:hover': {
-          color: '#172225',
-        },
-      },
-    },
-  },
-}
-
-const theme = createTheme(options)
-
+})
 
 export default theme
