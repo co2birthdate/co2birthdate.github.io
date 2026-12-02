@@ -4,7 +4,7 @@ import Typography from '@mui/material/Typography'
 import MuiLink from '@mui/material/Link'
 
 export const Copyright = ({ className }) => (
-  <Box mt={3} py={3} align="center" className={className}>
+  <Box sx={{ mt: 3, py: 3, textAlign: 'center' }} className={className}>
     <Typography component="span" variant="body2">
       © { new Date().getFullYear() } co2birthdate,
     </Typography>
@@ -25,8 +25,8 @@ export const Copyright = ({ className }) => (
 )
 
 export const FooterSection = () => (
-  <Grid container spacing={3} justify="space-evenly">
-    <Grid component="section" item xs={12} sm={6} md={3}>
+  <Grid container spacing={3} sx={{ justifyContent: 'space-evenly' }}>
+    <Grid component="section" size={{ xs: 12, sm: 6, md: 3 }}>
       <Typography component="h2" variant="h6" gutterBottom>
         About...
       </Typography>
@@ -52,7 +52,7 @@ export const FooterSection = () => (
       </ul>
     </Grid>
 
-    <Grid component="section" item xs={12} sm={6} md={3}>
+    <Grid component="section" size={{ xs: 12, sm: 6, md: 3 }}>
       <Typography component="h2" variant="h6" gutterBottom>
         Created by
       </Typography>
@@ -78,7 +78,7 @@ export const FooterSection = () => (
       </ul>
     </Grid>
 
-    <Grid component="section" item xs={12} sm={6} md={3}>
+    <Grid component="section" size={{ xs: 12, sm: 6, md: 3 }}>
       <Typography component="h2" variant="h6" gutterBottom>
         Get in touch
       </Typography>
@@ -97,7 +97,7 @@ export const FooterSection = () => (
       </ul>
     </Grid>
 
-    <Grid component="section" item xs={12} sm={6} md={3}>
+    <Grid component="section" size={{ xs: 12, sm: 6, md: 3 }}>
       <Typography component="h2" variant="h6" gutterBottom>
         Credits
       </Typography>

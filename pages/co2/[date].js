@@ -77,7 +77,7 @@ const CO2Page = ({ date, ppm, difference, latest }) => {
         <section>
           <List disablePadding dense>
             <ListItem disableGutters>
-              <Box pr={2}>
+              <Box sx={{ pr: 2 }}>
                 <Typography component="span" variant="h3">
                   {ppm?.toFixed(0)}
                 </Typography>
@@ -89,7 +89,7 @@ const CO2Page = ({ date, ppm, difference, latest }) => {
             </ListItem>
 
             <ListItem disableGutters>
-              <Box pr={2}>
+              <Box sx={{ pr: 2 }}>
                 <Typography component="span" variant="h5">
                   {latest.ppm?.toFixed(1)}
                 </Typography>
@@ -101,7 +101,7 @@ const CO2Page = ({ date, ppm, difference, latest }) => {
             </ListItem>
 
             <ListItem disableGutters>
-              <Box pr={2}>
+              <Box sx={{ pr: 2 }}>
                 <span>{(difference > 0) && '+'}</span>
                 <Typography component="span" variant="h5">
                   {difference}
@@ -122,7 +122,7 @@ const CO2Page = ({ date, ppm, difference, latest }) => {
             As the CO₂ levels change, the data in this shield will be updated.
           </Typography>
 
-          <Box mt={1}>
+          <Box sx={{ mt: 1 }}>
             <Shield
               birthvalue={ppm}
               currentvalue={latest.ppm}
@@ -135,7 +135,7 @@ const CO2Page = ({ date, ppm, difference, latest }) => {
           </Typography>
 
 
-          <Box my={1}>
+          <Box sx={{ my: 1 }}>
             <Typography component="h3" variant="subtitle1">
               HTML
             </Typography>
@@ -148,7 +148,7 @@ const CO2Page = ({ date, ppm, difference, latest }) => {
             </pre>
           </Box>
 
-          <Box my={1}>
+          <Box sx={{ my: 1 }}>
             <Typography component="h3" variant="subtitle1">
               Markdown
             </Typography>
@@ -166,7 +166,7 @@ const CO2Page = ({ date, ppm, difference, latest }) => {
           <Typography component="h2" variant="h5">
             Share on social media!
           </Typography>
-          <Box className="social-links" my={1}>
+          <Box className="social-links" sx={{ my: 1 }}>
             <ul className="row">
             <li>
               <MuiLink

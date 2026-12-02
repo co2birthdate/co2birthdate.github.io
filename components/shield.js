@@ -6,7 +6,8 @@ const Shield = ({ birthvalue, currentvalue, percentchange }) => (
     role="img"
     aria-label={`born ${birthvalue} ppm CO₂: today we are ${percentchange}% higher`}
   >
-    <title>CO₂ birthdate: {birthvalue} ppm: today we are {percentchange}% higher</title>
+    {/* One string child: React 19 renders <title> with several children as empty. */}
+    <title>{`CO₂ birthdate: ${birthvalue} ppm: today we are ${percentchange}% higher`}</title>
     <linearGradient id="s" x2="0" y2="100%">
       <stop offset="0" stopColor="#bbb" stopOpacity=".1" />
       <stop offset="1" stopOpacity=".1" />
