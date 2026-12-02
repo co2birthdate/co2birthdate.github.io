@@ -4,6 +4,10 @@ const BASE_PATH = '/website'
 
 module.exports = {
   output: 'export',
+  // Bundle dependencies on the server too. Left external, @mui/material-nextjs and
+  // @mui/x-date-pickers each load their own @emotion/react instance, so the emotion cache
+  // does not reach them and SSR class names (css-*) mismatch the client (mui-*).
+  bundlePagesRouterDependencies: true,
   basePath: BASE_PATH,
   env: { BASE_PATH },
   poweredByHeader: false,
