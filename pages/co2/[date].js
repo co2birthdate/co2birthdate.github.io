@@ -12,7 +12,7 @@ import CopyButton, { useCopy } from '../../components/ui/copy-button'
 import CopyLink from '../../components/ui/copy-link'
 import SocialIcon from '../../components/ui/social-icons'
 import { getCo2Data, getCo2ByDate, getCo2Range } from '../../lib/api'
-import { DATE_FORMAT, DEFAULT_DATE, WEBSITE_URL } from '../../lib/constants'
+import { DATE_FORMAT, DEFAULT_DATE, SITE_NAME, WEBSITE_URL } from '../../lib/constants'
 
 const CodeBlock = ({ title, code }) => {
   const [done, copy] = useCopy(code)
@@ -32,8 +32,8 @@ const CO2Page = ({ date, ppm, difference, latest, range }) => {
   const pageUrlEncoded = encodeURIComponent(pageUrl)
   const shareText = `My CO₂ birthdate is ${ppm} ppm. Today we are at ${latest.ppm} ppm. That's a change of ${difference}%!`
   const shareTextEncoded = encodeURIComponent(shareText)
-  const codeHtml = `<img src="${WEBSITE_URL}/shields/${date}.svg" alt="${WEBSITE_URL} Shield for ${date}." />`
-  const codeMarkdown = `![${WEBSITE_URL} Shield for ${date}.](${WEBSITE_URL}/shields/${date}.svg)`
+  const codeHtml = `<img src="${WEBSITE_URL}/shields/${date}.svg" alt="${SITE_NAME} Shield for ${date}." />`
+  const codeMarkdown = `![${SITE_NAME} Shield for ${date}.](${WEBSITE_URL}/shields/${date}.svg)`
 
   // where the browser has a native share sheet it replaces the three brand links (after mount,
   // so the server HTML always has the links)
