@@ -60,12 +60,31 @@ export function useHeroMotion(stageRef, smokeRef) {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     let raf = 0, timer = 0, off = 0, lambda0 = CENTER[0] * TO_RAD, speed = 0, target = 0, alive = true
     let pts = [], k = 1, back, front, bctx, fctx
+    // where the cake is opaque, in front-canvas pixels: front dots there are dimmed, so the
+    // globe passes over the cake like glass without busying the drawing
+    let mask = null, maskW = 0
+    const cake = stage.querySelector('.cake')
 
     const mk = (cls) => { const c = document.createElement('canvas'); c.className = `globe-canvas ${cls}`; c.setAttribute('aria-hidden', 'true'); box.prepend(c); return c }
     function size() {
       const r = box.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2)
       for (const c of [back, front]) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr) }
       k = (r.width / 400) * dpr // the projection works in the SVG's 400-unit box, radius 190
+      buildMask()
+    }
+    function buildMask() {
+      if (!cake?.complete || !front) return
+      const off = document.createElement('canvas')
+      off.width = front.width; off.height = front.height
+      const r = box.getBoundingClientRect(), c = cake.getBoundingClientRect(), s = front.width / r.width
+      const ctx = off.getContext('2d', { willReadFrequently: true })
+      ctx.drawImage(cake, (c.left - r.left) * s, (c.top - r.top) * s, c.width * s, c.height * s)
+      mask = ctx.getImageData(0, 0, off.width, off.height).data
+      maskW = off.width
+    }
+    const onCake = (x, y) => {
+      if (!mask || x < 0 || y < 0 || x >= maskW) return false
+      return mask[((y | 0) * maskW + (x | 0)) * 4 + 3] > 64
     }
     function draw() {
       bctx.clearRect(0, 0, back.width, back.height); fctx.clearRect(0, 0, front.width, front.height)
@@ -76,7 +95,7 @@ export function useHeroMotion(stageRef, smokeRef) {
         const x = C + R * cosP * Math.sin(dl)
         const y = C - R * (COS0 * sinP - SIN0 * cosP * cosDl)
         if (cosc > 0) { // front, over the cake: light enough to see the cake through
-          fctx.globalAlpha = 0.14 + 0.36 * cosc
+          fctx.globalAlpha = (0.14 + 0.36 * cosc) * (onCake(x, y) ? 0.3 : 1)
           fctx.beginPath(); fctx.arc(x, y, (0.8 + 0.8 * cosc) * k, 0, 6.2832); fctx.fill()
         } else { // back, seen through the glass
           bctx.globalAlpha = 0.12 + 0.22 * -cosc
@@ -128,6 +147,9 @@ export function useHeroMotion(stageRef, smokeRef) {
       bctx = back.getContext('2d'); fctx = front.getContext('2d')
       bctx.fillStyle = fctx.fillStyle = '#636366'
       size(); draw()
+      // the cake's entrance scales it from .96: measure again once it has settled
+      const settle = () => setTimeout(() => { buildMask(); draw() }, 700)
+      if (cake.complete) settle(); else cake.addEventListener('load', settle, { once: true })
       hero.classList.add('is-live') // the canvases replace the static SVG dots
       img.hidden = true
     }).catch(() => {}) // the static SVG stays

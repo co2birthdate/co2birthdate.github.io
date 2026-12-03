@@ -23,6 +23,7 @@ const HomePage = ({ latestDate }) => {
   const router = useRouter()
   const max = parseIso(latestDate)
   const [date, setDate] = useState(parseIso(DEFAULT_DATE))
+  const [notice, setNotice] = useState(null) // set when typing had to adjust the value
   const stage = useRef(null), smoke = useRef(null)
   useHeroMotion(stage, smoke)
 
@@ -58,18 +59,23 @@ const HomePage = ({ latestDate }) => {
         </div>
 
         <div className="hero-copy">
-          <h1 className="t-display measure-display">What's your CO<sub>2</sub> Birthdate?</h1>
+          <h1 className="t-display measure-display">
+            {/* two-tone, as apple.com sets a lead-in and its subject: the subject reads first */}
+            <span className="tone-2">What's your</span> CO<sub>2</sub> Birthdate?
+          </h1>
           <p className="lead">How much has CO<sub>2</sub> increased in your lifetime?</p>
 
           <form className="date-form" onSubmit={handleSubmit} noValidate>
             <fieldset>
               <legend>Your birthdate</legend>
               <p className="hint" id="date-hint">Enter a valid date (since 1900)</p>
-              <DatePicker value={date} onChange={setDate} min={MIN} max={max} describedBy="date-hint date-live" />
-              <p className="live" id="date-live" aria-live="polite">{formatLong(date)}</p>
+              <DatePicker value={date} onChange={setDate} onNotice={setNotice} min={MIN} max={max} describedBy="date-hint date-live" />
+              <p className="live" id="date-live" aria-live="polite" data-state={notice ? 'error' : undefined}>
+                {notice ? `${notice} - ${formatLong(date)}` : formatLong(date)}
+              </p>
             </fieldset>
             <button className="btn" type="submit">
-              Get My Birthdate CO2 <SlideArrow direction="next" />
+              <span>Get My Birthdate CO<sub>2</sub></span> <SlideArrow direction="next" />
             </button>
           </form>
         </div>

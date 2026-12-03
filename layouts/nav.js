@@ -7,12 +7,25 @@ const GitHubIcon = () => (
   </svg>
 )
 
+// "CO₂ Birthdate" split into letters, so each can hop in a wave after the cloud starts to boil
+// (see .wordmark .l in styles/globals.css). Decorative: the link carries the accessible name.
+const UNITS = [
+  ['C'], ['O'], [<sub key="2">2</sub>], [' '], ['B'], ['i'], ['r'], ['t'], ['h'], ['d'], ['a'], ['t'], ['e'],
+]
+const Wordmark = () => (
+  <span className="wordmark" aria-hidden="true">
+    {UNITS.map(([u], i) => (
+      <span key={i} className="l" style={{ '--i': i }}>{u === ' ' ? '\u00a0' : u}</span>
+    ))}
+  </span>
+)
+
 const Nav = () => (
   <header className="site-header" id="header">
     <nav className="wrap" aria-label="Main">
       <Link href="/" className="logo" aria-label="CO₂ Birthdate home">
         <LogoMark />
-        <span className="wordmark" aria-hidden="true">CO<sub>2</sub> Birthdate</span>
+        <Wordmark />
       </Link>
       <a className="icon-link" href="https://github.com/co2birthdate" title="co2birthdate open-source" aria-label="co2birthdate on GitHub" rel="noopener noreferrer">
         <GitHubIcon />

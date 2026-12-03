@@ -6,21 +6,13 @@ import Layout from '../../layouts/layout'
 import Shield from '../../components/shield'
 import ScaleBar from '../../components/ui/scale-bar'
 import SlideArrow from '../../components/ui/slide-arrow'
+import CountUp from '../../components/ui/count-up'
+import { CakeIcon, GiftIcon } from '../../components/ui/party-icons'
 import CopyButton, { useCopy } from '../../components/ui/copy-button'
+import CopyLink from '../../components/ui/copy-link'
+import SocialIcon from '../../components/ui/social-icons'
 import { getCo2Data, getCo2ByDate, getCo2Range } from '../../lib/api'
 import { DATE_FORMAT, DEFAULT_DATE, WEBSITE_URL } from '../../lib/constants'
-
-const ICONS = {
-  twitter: 'M23 4.6a9 9 0 0 1-2.6.7 4.5 4.5 0 0 0 2-2.5 9 9 0 0 1-2.9 1.1 4.5 4.5 0 0 0-7.7 4.1A12.8 12.8 0 0 1 2.5 3.3a4.5 4.5 0 0 0 1.4 6 4.5 4.5 0 0 1-2-.6v.1a4.5 4.5 0 0 0 3.6 4.4 4.5 4.5 0 0 1-2 .1 4.5 4.5 0 0 0 4.2 3.1A9 9 0 0 1 1 18.3a12.8 12.8 0 0 0 6.9 2c8.3 0 12.8-6.9 12.8-12.8v-.6A9 9 0 0 0 23 4.6Z',
-  facebook: 'M24 12a12 12 0 1 0-13.9 11.9v-8.4h-3V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12Z',
-  linkedin: 'M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6h.1a3.8 3.8 0 0 1 3.4-1.9c3.6 0 4.3 2.4 4.3 5.5v6.3ZM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2Zm1.8 13.1H3.5V9h3.6v11.5ZM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0Z',
-}
-const Icon = ({ name }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={ICONS[name]} /></svg>
-const LinkIcon = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L11.6 6M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-  </svg>
-)
 
 const CodeBlock = ({ title, code }) => {
   const [done, copy] = useCopy(code)
@@ -66,7 +58,7 @@ const CO2Page = ({ date, ppm, difference, latest, range }) => {
       <div className="page">
         <div className="wrap">
           <h1 className="page-title">
-            Happy CO<sub>2</sub> Birthdate for&nbsp;<time dateTime={date}>{date}</time> 🎂🎁
+            Happy CO<sub>2</sub> Birthdate for&nbsp;<time dateTime={date}>{date}</time> <CakeIcon /><GiftIcon />
           </h1>
           <p className="page-actions">
             <Link className="text-btn" href={{ pathname: '/', query: { date } }}>
@@ -76,15 +68,15 @@ const CO2Page = ({ date, ppm, difference, latest, range }) => {
 
           <section className="bento" aria-label="Your CO₂ numbers">
             <div className="tile tile--hero tile--figure">
-              <span className="num big">{ppm?.toFixed(0)}</span>
+              <span className="num big"><CountUp value={ppm} /></span>
               <span className="cap"><strong>ppm CO<sub>2</sub></strong> on this date</span>
             </div>
             <div className="tile tile--figure">
-              <span className="num mid">{latest.ppm?.toFixed(1)}</span>
+              <span className="num mid"><CountUp value={latest.ppm} decimals={1} /></span>
               <span className="cap"><strong>ppm CO<sub>2</sub></strong> most recent measurement</span>
             </div>
             <div className="tile tile--figure">
-              <span className="num mid"><span className="mark">{difference > 0 && '+'}{difference}%</span></span>
+              <span className="num mid"><span className="mark"><CountUp value={Number(difference)} decimals={1} signed suffix="%" /></span></span>
               <span className="cap">that's your change</span>
             </div>
             <div className="tile tile--wide">
@@ -107,12 +99,12 @@ const CO2Page = ({ date, ppm, difference, latest, range }) => {
               <ul className="social">
                 {!canShare && (
                   <>
-                    <li><a className="icon-link" href={`https://twitter.com/intent/tweet?url=${pageUrlEncoded}&via=co2birthdate&text=${shareTextEncoded}&hashtags=co2birthdate`} title="Share on Twitter" aria-label="Share on Twitter" {...ext}><Icon name="twitter" /></a></li>
-                    <li><a className="icon-link" href={`https://www.facebook.com/sharer.php?u=${pageUrlEncoded}`} title="Share on Facebook" aria-label="Share on Facebook" {...ext}><Icon name="facebook" /></a></li>
-                    <li><a className="icon-link" href={`https://www.linkedin.com/shareArticle?mini=true&url=${pageUrlEncoded}`} title="Share on LinkedIn" aria-label="Share on LinkedIn" {...ext}><Icon name="linkedin" /></a></li>
+                    <li><a className="icon-link" href={`https://twitter.com/intent/tweet?url=${pageUrlEncoded}&via=co2birthdate&text=${shareTextEncoded}&hashtags=co2birthdate`} title="Share on X" aria-label="Share on X" {...ext}><SocialIcon name="x" /></a></li>
+                    <li><a className="icon-link" href={`https://www.facebook.com/sharer.php?u=${pageUrlEncoded}`} title="Share on Facebook" aria-label="Share on Facebook" {...ext}><SocialIcon name="facebook" /></a></li>
+                    <li><a className="icon-link" href={`https://www.linkedin.com/shareArticle?mini=true&url=${pageUrlEncoded}`} title="Share on LinkedIn" aria-label="Share on LinkedIn" {...ext}><SocialIcon name="linkedin" /></a></li>
                   </>
                 )}
-                <li><a className="icon-link" href={pageUrl} title="Share this URL" aria-label="Share this URL" {...ext}><LinkIcon /></a></li>
+                <li><CopyLink url={pageUrl} /></li>
               </ul>
             </div>
           </section>

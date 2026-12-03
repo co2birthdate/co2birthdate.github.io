@@ -39,7 +39,7 @@ const useReducedMotion = () => {
   return reduced
 }
 
-export default function DatePicker({ value, onChange, min, max, describedBy }) {
+export default function DatePicker({ value, onChange, onNotice, min, max, describedBy }) {
   const root = useRef(null), pop = useRef(null), grid = useRef(null)
   const parts = { y: useRef(null), m: useRef(null), d: useRef(null) }
   const [open, setOpen] = useState(null)
@@ -47,6 +47,7 @@ export default function DatePicker({ value, onChange, min, max, describedBy }) {
   const [up, setUp] = useState(false)
   const typed = useRef({ part: null, buf: '', t: 0 })
   const reduced = useReducedMotion()
+  const [rove, setRove] = useState(null) // the one cell that is a tab stop (roving tabindex)
 
   const after = useCallback((y, m, d) => y > max.y || (y === max.y && (m > max.m || (m === max.m && d > max.d))), [max])
 
@@ -85,7 +86,10 @@ export default function DatePicker({ value, onChange, min, max, describedBy }) {
     cell?.focus()
   }, [open])
 
-  const set = (next) => onChange(clampDate(next, min, max))
+  // every change clears the correction note; typing passes a note when it had to adjust the value
+  useEffect(() => { setRove(null) }, [open, page])
+
+  const set = (next, note = null) => { onChange(clampDate(next, min, max)); onNotice?.(note) }
 
   function pick(v) {
     if (open === 'y') { set({ ...value, y: v }); show('m') }
@@ -111,10 +115,29 @@ export default function DatePicker({ value, onChange, min, max, describedBy }) {
     const buf = (t.part === part && now - t.t < 1200 ? t.buf : '') + e.key
     typed.current = { part, buf, t: now }
     const n = +buf
-    if (part === 'y') { if (buf.length === 4) { set({ ...value, y: n }); typed.current.buf = '' } return }
-    const cap = part === 'm' ? 12 : daysIn(value.y, value.m)
-    if (n >= 1 && n <= cap) set({ ...value, [part]: n })
-    if (buf.length === 2 || n * 10 > cap) typed.current.buf = ''
+    if (part === 'y') {
+      if (buf.length < 4) return
+      typed.current.buf = ''
+      if (n < min.y) set({ ...value, y: min.y }, `Years start at ${min.y}.`)
+      else if (n > max.y) set({ ...value, y: max.y }, `The data ends in ${max.y}.`)
+      else set({ ...value, y: n })
+      return
+    }
+    // the largest value this part can take right now (the data ends on a given day, months differ in length)
+    const atEnd = value.y === max.y
+    const cap = part === 'm' ? (atEnd ? max.m : 12) : (atEnd && value.m === max.m ? max.d : daysIn(value.y, value.m))
+    if (n > cap) {
+      typed.current.buf = ''
+      const why = part === 'm'
+        ? (atEnd ? `The data ends in ${MONTHS_LONG[max.m - 1]} ${max.y}.` : 'There are 12 months.')
+        : (atEnd && value.m === max.m ? `The data ends on ${max.y}-${pad(max.m)}-${pad(max.d)}.` : `${MONTHS_LONG[value.m - 1]} has ${cap} days.`)
+      set({ ...value, [part]: cap }, why)
+      return
+    }
+    if (n >= 1) set({ ...value, [part]: n })
+    // a digit that could still start a valid number (3 for days, 1 for months) waits for a second one,
+    // even when this month is shorter, so typing 31 in February reads as 31 and not as 3 then 1
+    if (buf.length === 2 || n * 10 > (part === 'm' ? 12 : 31)) typed.current.buf = ''
   }
 
   function onPopKey(e) {
@@ -146,10 +169,20 @@ export default function DatePicker({ value, onChange, min, max, describedBy }) {
     const ny = m === 12 ? y + 1 : y, nm = m === 12 ? 1 : m + 1
     prevDisabled = page <= min.y * 12; nextDisabled = after(ny, nm, 1)
   }
+  // cells grouped in rows for the grid role: 4 across for years and months, 7 for days (leading gaps as nulls)
+  const cols = open === 'd' ? 7 : 4
   const lead = open === 'd' ? (new Date(Date.UTC(Math.floor(page / 12), page % 12, 1)).getUTCDay() + 6) % 7 : 0
+  const flat = [...Array.from({ length: lead }, () => null), ...cells]
+  const rows = Array.from({ length: Math.ceil(flat.length / cols) }, (_, i) => flat.slice(i * cols, i * cols + cols))
+  const first = cells.find((c) => c.selected && !c.disabled) || cells.find((c) => !c.disabled)
+  const target = rove ?? first?.v
 
   return (
-    <div ref={root} className={`picker${open ? ' is-open' : ''}`}>
+    <div
+      ref={root}
+      className={`picker${open ? ' is-open' : ''}`}
+      onBlur={(e) => { if (open && e.relatedTarget && !root.current.contains(e.relatedTarget)) hide() }}
+    >
       {['y', 'm', 'd'].map((p) => (
         <button
           key={p}
@@ -168,28 +201,39 @@ export default function DatePicker({ value, onChange, min, max, describedBy }) {
         </button>
       ))}
       {open && (
-        <div ref={pop} className={`pop${up ? ' pop--up' : ''}`} role="dialog" aria-label={POP_LABEL[open]} onKeyDown={onPopKey}>
+        <div ref={pop} className={`pop${up ? ' pop--up' : ''}`} role="dialog" aria-modal="false" aria-label={POP_LABEL[open]} onKeyDown={onPopKey}>
           <div className="pop-head">
             <button type="button" className="pop-nav" aria-label="Previous" disabled={prevDisabled} onClick={() => nav(-1)}>‹</button>
             <span className="pop-title" aria-live="polite">{title}</span>
             <button type="button" className="pop-nav" aria-label="Next" disabled={nextDisabled} onClick={() => nav(1)}>›</button>
           </div>
-          <div ref={grid} className="pop-grid" role="grid" data-view={open}>
-            {open === 'd' && DOW.map((w, i) => <span key={`w${i}`} className="pop-dow" aria-hidden="true">{w}</span>)}
-            {Array.from({ length: lead }, (_, i) => <span key={`g${i}`} />)}
-            {cells.map((c) => (
-              <button
-                key={c.v}
-                type="button"
-                role="gridcell"
-                className="pop-cell"
-                aria-label={c.aria}
-                aria-selected={c.selected || undefined}
-                disabled={c.disabled}
-                onClick={() => pick(c.v)}
-              >
-                {c.label}
-              </button>
+          <div ref={grid} className="pop-grid" role="grid" aria-label={title} data-view={open}>
+            {open === 'd' && (
+              <div role="row" className="pop-row">
+                {DOW.map((w, i) => <span key={`w${i}`} role="columnheader" className="pop-dow" aria-hidden="true">{w}</span>)}
+              </div>
+            )}
+            {rows.map((row, ri) => (
+              <div key={ri} role="row" className="pop-row">
+                {row.map((c, ci) => c === null
+                  ? <span key={`g${ci}`} role="presentation" />
+                  : (
+                    <button
+                      key={c.v}
+                      type="button"
+                      role="gridcell"
+                      className="pop-cell"
+                      tabIndex={c.v === target ? 0 : -1}
+                      aria-label={c.aria}
+                      aria-selected={c.selected || undefined}
+                      disabled={c.disabled}
+                      onFocus={() => setRove(c.v)}
+                      onClick={() => pick(c.v)}
+                    >
+                      {c.label}
+                    </button>
+                  ))}
+              </div>
             ))}
           </div>
         </div>

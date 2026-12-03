@@ -31,8 +31,8 @@ export default function ScaleBar({ birth, latest, min, max }) {
         </span>
       </div>
       <div className="scale-legend">
-        <span>{min.ppm} ppm lowest since {min.date.slice(0, 4)}</span>
-        <span>{max.ppm} ppm highest</span>
+        <span><strong>{min.ppm}</strong> ppm lowest since {min.date.slice(0, 4)}</span>
+        <span><strong>{max.ppm}</strong> ppm highest</span>
       </div>
     </div>
   )

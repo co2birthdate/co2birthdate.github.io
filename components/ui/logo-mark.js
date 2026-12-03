@@ -7,6 +7,8 @@ const CLOUD = [
   ['circle', { cx: 24.4, cy: 20, r: 5.4, className: 'b3' }],
   ['rect', { x: 9.4, y: 17, width: 15, height: 8.4, className: 'base' }],
 ]
+// letter centres measured in Inter Bold at 6.4 units ("2" as a 4.2-unit subscript)
+const LETTERS = [['C', 12.94, 22.6, 6.4], ['O', 17.64, 22.6, 6.4], ['2', 21.3, 24, 4.2]]
 const BUBBLES = [[11.5, 14, 1.1], [16.6, 9.5, 1.5], [21.5, 13, 1.0], [14, 11, 0.8], [19.2, 10.5, 1.2]]
 
 const Layer = ({ className }) => (
@@ -22,7 +24,12 @@ const LogoMark = () => (
     </g>
     <Layer className="mark-outline" />
     <Layer className="mark-fill" />
-    <text className="mark-text" x="16.6" y="22.6" textAnchor="middle">CO<tspan dy="1.4" fontSize="4.2">2</tspan></text>
+    {/* one <text> per letter, so each can hop in the wave after the cloud starts to boil */}
+    <g className="mark-text">
+      {LETTERS.map(([ch, x, y, size], i) => (
+        <text key={i} className={`ch ch${i + 1}`} x={x} y={y} fontSize={size} textAnchor="middle">{ch}</text>
+      ))}
+    </g>
     <g className="mark-puffs"><circle cx="26.6" cy="8.6" r="1.5" /><circle cx="29.4" cy="4.6" r="1.05" /></g>
   </svg>
 )
