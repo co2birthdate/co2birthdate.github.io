@@ -12,7 +12,7 @@ import CopyButton, { useCopy } from '../../components/ui/copy-button'
 import CopyLink from '../../components/ui/copy-link'
 import SocialIcon from '../../components/ui/social-icons'
 import { getCo2Data, getCo2ByDate, getCo2Range } from '../../lib/api'
-import { DATE_FORMAT, DEFAULT_DATE, SITE_NAME, WEBSITE_URL } from '../../lib/constants'
+import { BASE_PATH, DATE_FORMAT, DEFAULT_DATE, SITE_NAME, WEBSITE_URL } from '../../lib/constants'
 
 const CodeBlock = ({ title, code }) => {
   const [done, copy] = useCopy(code)
@@ -88,7 +88,15 @@ const CO2Page = ({ date, ppm, difference, latest, range }) => {
           <section>
             <h2 className="t-h3">Share this shield on your blog or website!</h2>
             <p className="measure muted">As the CO₂ levels change, the data in this shield will be updated.</p>
-            <Shield className="shield" birthvalue={ppm} currentvalue={latest.ppm} percentchange={difference} min={range.min.ppm} max={range.max.ppm} />
+            {/* the file other sites embed, not an inline copy: an inline SVG would add ~2 KB to each of the 46,000
+                pages, and the published site must stay under GitHub Pages' 1 GB */}
+            <img
+              className="shield"
+              src={`${BASE_PATH}/shields/${date}.svg`}
+              width="420"
+              height="104"
+              alt={`CO₂ birthdate: ${ppm} ppm: today we are ${difference}% higher`}
+            />
             <CodeBlock title="HTML" code={codeHtml} />
             <CodeBlock title="Markdown" code={codeMarkdown} />
           </section>
