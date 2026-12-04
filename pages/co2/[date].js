@@ -11,7 +11,7 @@ import { CakeIcon, GiftIcon } from '../../components/ui/party-icons'
 import CopyButton, { useCopy } from '../../components/ui/copy-button'
 import CopyLink from '../../components/ui/copy-link'
 import SocialIcon from '../../components/ui/social-icons'
-import { getCo2Data, getCo2ByDate, getCo2Range } from '../../lib/api'
+import { getCo2Data, getCo2ByDate, getCo2Series, getCo2Range } from '../../lib/api'
 import { BASE_PATH, DATE_FORMAT, DEFAULT_DATE, SITE_NAME, WEBSITE_URL } from '../../lib/constants'
 
 const CodeBlock = ({ title, code }) => {
@@ -150,8 +150,8 @@ export const getStaticProps = async ({ params }) => {
       birthvalue={co2.ppm}
       currentvalue={latest.ppm}
       percentchange={difference}
-      min={range.min.ppm}
-      max={range.max.ppm}
+      birthdate={params.date}
+      series={getCo2Series()}
     />
   ))
 
