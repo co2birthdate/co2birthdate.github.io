@@ -58,7 +58,8 @@ const CO2Page = ({ date, ppm, difference, latest, range }) => {
       <div className="page">
         <div className="wrap">
           <h1 className="page-title">
-            Happy CO<sub>2</sub> Birthdate for&nbsp;<time dateTime={date}>{date}</time> <CakeIcon /><GiftIcon />
+            {/* two-tone like the home hero: the lead-in is gray, the date reads first */}
+            <span className="tone-2">Happy CO<sub>2</sub> Birthdate</span> for&nbsp;<time dateTime={date}>{date}</time> <CakeIcon /><GiftIcon />
           </h1>
           <p className="page-actions">
             <Link className="text-btn" href={{ pathname: '/', query: { date } }}>
@@ -87,7 +88,7 @@ const CO2Page = ({ date, ppm, difference, latest, range }) => {
           <section>
             <h2 className="t-h3">Share this shield on your blog or website!</h2>
             <p className="measure muted">As the CO₂ levels change, the data in this shield will be updated.</p>
-            <Shield className="shield" birthvalue={ppm} currentvalue={latest.ppm} percentchange={difference} />
+            <Shield className="shield" birthvalue={ppm} currentvalue={latest.ppm} percentchange={difference} min={range.min.ppm} max={range.max.ppm} />
             <CodeBlock title="HTML" code={codeHtml} />
             <CodeBlock title="Markdown" code={codeMarkdown} />
           </section>
@@ -141,6 +142,8 @@ export const getStaticProps = async ({ params }) => {
       birthvalue={co2.ppm}
       currentvalue={latest.ppm}
       percentchange={difference}
+      min={range.min.ppm}
+      max={range.max.ppm}
     />
   ))
 
