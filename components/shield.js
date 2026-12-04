@@ -22,11 +22,11 @@ const style = (f) =>
   '@media(prefers-reduced-motion:reduce){.d,.p,.a,.r{animation:none}}'
 
 const W = 420
-const H = 112
+const H = 118
 const X0 = 20
 const X1 = 400
-const TOP = 62
-const BOTTOM = 96
+const TOP = 60
+const BOTTOM = 94
 
 const r1 = (n) => Math.round(n * 10) / 10
 
@@ -82,9 +82,9 @@ const Shield = ({ birthvalue, currentvalue, percentchange, birthdate, series, cl
       <use href="#c" className="a" fill="url(#g)" clipPath="url(#f)" />
       <use href="#c" className="d" stroke="#c7c7cc" />
       <use href="#c" className="d" stroke="#1e8e3e" clipPath="url(#f)" />
-      <circle className="r" cx={r1(X1)} cy={r1(yn)} r="4.5" fill="none" stroke="#1e8e3e" strokeWidth="1.5" />
-      <circle className="p" cx={r1(X1)} cy={r1(yn)} r="4.5" fill="#1e8e3e" stroke="#fff" strokeWidth="1.5" />
-      <circle className="p" cx={r1(xb)} cy={r1(yb)} r="4.5" fill="#fff" stroke="#1d1d1f" strokeWidth="2" />
+      <circle className="r" cx={r1(X1)} cy={r1(yn)} r="3.5" fill="none" stroke="#1e8e3e" strokeWidth="1.5" />
+      <circle className="p" cx={r1(X1)} cy={r1(yn)} r="3.5" fill="#1e8e3e" stroke="#fff" strokeWidth="1.2" />
+      <circle className="p" cx={r1(xb)} cy={r1(yb)} r="3.5" fill="#fff" stroke="#1d1d1f" strokeWidth="1.8" />
 
       <g fontFamily={FONT}>
         <text x="20" y="41" fontSize="30" fontWeight="600" fill="#1e8e3e" letterSpacing="-0.6">{signed}</text>
@@ -95,8 +95,8 @@ const Shield = ({ birthvalue, currentvalue, percentchange, birthdate, series, cl
         <circle cx="226" cy="45" r="3.5" fill="#1e8e3e" />
         <text x="236" y="49" fontSize="12" fontWeight="500" fill="#1d1d1f">Most recent: {currentvalue} ppm</text>
 
-        <text x={X0} y="110" fontSize="10" fill="#6e6e73">{firstYear}</text>
-        <text x={X1} y="110" fontSize="10" textAnchor="end" fill="#6e6e73">{lastYear}</text>
+        <text x={X0} y="108" fontSize="10" fill="#6e6e73">{firstYear}</text>
+        <text x={X1} y="108" fontSize="10" textAnchor="end" fill="#6e6e73">{lastYear}</text>
       </g>
     </svg>
   )

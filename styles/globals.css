@@ -332,7 +332,9 @@
   .scale-legend { display: flex; justify-content: space-between; gap: 1rem; margin-block-start: .75rem; font-size: var(--text-small); color: var(--color-muted); font-variant-numeric: tabular-nums; }
 
   /* natural size from the SVG's width/height attributes; CSS only lets it shrink */
-  .shield { display: block; max-inline-size: 100%; block-size: auto; margin-block: 1rem; }
+  /* the box keeps the shield's place before the image is requested (420 x 118) */
+  .shield-box { max-inline-size: 26.25rem; aspect-ratio: 420 / 118; margin-block: 1rem; }
+  .shield { display: block; max-inline-size: 100%; block-size: auto; }
   .code { margin-block-start: 1.5rem; }
   .code-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
   .code-head h3 { margin: 0; font-size: var(--text-body); }

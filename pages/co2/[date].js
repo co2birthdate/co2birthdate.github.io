@@ -14,6 +14,22 @@ import SocialIcon from '../../components/ui/social-icons'
 import { getCo2Data, getCo2ByDate, getCo2Series, getCo2Range } from '../../lib/api'
 import { BASE_PATH, DATE_FORMAT, DEFAULT_DATE, SITE_NAME, WEBSITE_URL } from '../../lib/constants'
 
+// The shield animates through the <style> in the SVG itself. A browser keeps a decoded image and does
+// not replay it on a reload (Safari shows the finished frame), so after mount the page asks for the
+// file with a throwaway query: a new image, which plays once. The server HTML has the plain <img> in
+// <noscript>.
+const ShieldPreview = ({ date, alt }) => {
+  const src = `${BASE_PATH}/shields/${date}.svg`
+  const [live, setLive] = useState(null)
+  useEffect(() => { setLive(`${src}?${Date.now()}`) }, [src])
+  return (
+    <div className="shield-box">
+      {live && <img className="shield" src={live} width="420" height="118" alt={alt} />}
+      <noscript><img className="shield" src={src} width="420" height="118" alt={alt} /></noscript>
+    </div>
+  )
+}
+
 const CodeBlock = ({ title, code }) => {
   const [done, copy] = useCopy(code)
   return (
@@ -90,13 +106,7 @@ const CO2Page = ({ date, ppm, difference, latest, range }) => {
             <p className="measure muted">As the CO₂ levels change, the data in this shield will be updated.</p>
             {/* the file other sites embed, not an inline copy: an inline SVG would add ~2 KB to each of the 46,000
                 pages, and the published site must stay under GitHub Pages' 1 GB */}
-            <img
-              className="shield"
-              src={`${BASE_PATH}/shields/${date}.svg`}
-              width="420"
-              height="104"
-              alt={`CO₂ birthdate: ${ppm} ppm: today we are ${difference}% higher`}
-            />
+            <ShieldPreview date={date} alt={`CO₂ birthdate: ${ppm} ppm: today we are ${difference}% higher`} />
             <CodeBlock title="HTML" code={codeHtml} />
             <CodeBlock title="Markdown" code={codeMarkdown} />
           </section>
