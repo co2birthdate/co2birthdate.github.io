@@ -2,8 +2,19 @@
 // CSS, no script, no emoji. The CO2 curve since 1900 (the data is a time series), with your birthdate
 // and the latest measurement marked; the stretch from your birthdate to now is in the accent colour,
 // so the change reads as a line that rose. The change itself is the big figure. The curve is the same
-// in every shield, and is kept to a few dozen points because there are 46,000 of these files.
-const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, 'Helvetica Neue', Arial, sans-serif"
+// in every shield, and is kept to a few dozen points; the markup is kept short too, because there are
+// 46,000 of these files and the published site must stay under GitHub Pages' 1 GB.
+//
+// The line draws itself once, left to right, and the two dots appear when it arrives (CSS animation in
+// the SVG: it needs no script, and it is off for readers who prefer reduced motion).
+const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+
+const STYLE =
+  '.d{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:d .9s cubic-bezier(.25,.1,.25,1) both}' +
+  '.p{animation:p .3s .8s both}' +
+  '@keyframes d{from{stroke-dasharray:0 100}to{stroke-dasharray:100 100}}' +
+  '@keyframes p{from{opacity:0}}' +
+  '@media(prefers-reduced-motion:reduce){.d,.p{animation:none}}'
 
 const W = 420
 const H = 112
@@ -22,7 +33,8 @@ const Shield = ({ birthvalue, currentvalue, percentchange, birthdate, series, cl
   const x = (t) => X0 + (t / end) * (X1 - X0)
   const y = (ppm) => BOTTOM - ((ppm - lo) / (hi - lo)) * (BOTTOM - TOP)
   const xy = points.map((p) => [x(p.t), y(p.ppm)])
-  const d = xy.map(([px, py], i) => `${i ? 'L' : 'M'}${r1(px)} ${r1(py)}`).join('')
+  // whole pixels in x (the step is ~6 px), one decimal in y: the line is a few bytes shorter
+  const d = xy.map(([px, py], i) => `${i ? 'L' : 'M'}${Math.round(px)} ${r1(py)}`).join('')
 
   // the birthdate on the drawn line: the dot sits on the polyline between its two neighbours
   const tb = Math.min(end, Math.max(0, Date.parse(birthdate) / 86400000 - t0))
@@ -35,7 +47,6 @@ const Shield = ({ birthvalue, currentvalue, percentchange, birthdate, series, cl
 
   const change = Number(percentchange)
   const signed = `${change > 0 ? '+' : ''}${percentchange}%`
-  const lineProps = { fill: 'none', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }
 
   return (
     <svg
@@ -45,22 +56,22 @@ const Shield = ({ birthvalue, currentvalue, percentchange, birthdate, series, cl
       height={H}
       viewBox={`0 0 ${W} ${H}`}
       role="img"
-      aria-label={`born ${birthvalue} ppm CO₂: today we are ${percentchange}% higher`}
     >
       {/* One string child: React 19 renders <title> with several children as empty. */}
       <title>{`CO₂ birthdate: ${birthvalue} ppm: today we are ${percentchange}% higher`}</title>
+      <style>{STYLE}</style>
       <defs>
-        <path id="co2s-c" d={d} />
-        <clipPath id="co2s-from"><rect x={r1(xb)} width={W} height={H} /></clipPath>
+        <path id="c" pathLength="100" d={d} />
+        <clipPath id="f"><rect x={r1(xb)} width={W} height={H} /></clipPath>
       </defs>
       <rect x=".5" y=".5" width={W - 1} height={H - 1} rx="22" fill="#fff" stroke="#d2d2d7" />
 
-      <use href="#co2s-c" stroke="#c7c7cc" {...lineProps} />
-      <use href="#co2s-c" stroke="#1e8e3e" clipPath="url(#co2s-from)" {...lineProps} strokeWidth="2.5" />
-      <circle cx={r1(X1)} cy={r1(yn)} r="4.5" fill="#1e8e3e" stroke="#fff" strokeWidth="1.5" />
-      <circle cx={r1(xb)} cy={r1(yb)} r="4.5" fill="#fff" stroke="#1d1d1f" strokeWidth="2" />
+      <use href="#c" className="d" stroke="#c7c7cc" />
+      <use href="#c" className="d" stroke="#1e8e3e" clipPath="url(#f)" />
+      <circle className="p" cx={r1(X1)} cy={r1(yn)} r="4.5" fill="#1e8e3e" stroke="#fff" strokeWidth="1.5" />
+      <circle className="p" cx={r1(xb)} cy={r1(yb)} r="4.5" fill="#fff" stroke="#1d1d1f" strokeWidth="2" />
 
-      <g fontFamily={FONT} textRendering="geometricPrecision">
+      <g fontFamily={FONT}>
         <text x="20" y="41" fontSize="30" fontWeight="600" fill="#1e8e3e" letterSpacing="-0.6">{signed}</text>
         <text x="21" y="57" fontSize="11" fill="#6e6e73">change</text>
 
