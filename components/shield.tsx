@@ -95,13 +95,13 @@ const Shield = ({ birthvalue, currentvalue, percentchange, birthdate, series, cl
       <use href="#c" className="d" stroke="#1e8e3e" clipPath="url(#f)" />
       <circle className="r" cx={r1(X1)} cy={r1(yn)} r="4.4" fill="none" stroke="#1e8e3e" strokeWidth="1.5" />
       <circle className="p" cx={r1(X1)} cy={r1(yn)} r="5" fill="#1e8e3e" stroke="#fff" strokeWidth="1.2" />
-      <circle className="p" cx={r1(xb)} cy={r1(yb)} r="3.5" fill="#fff" stroke="#1d1d1f" strokeWidth="1.8" />
+      <circle className="p" cx={r1(xb)} cy={r1(yb)} r="5" fill="#6e6e73" stroke="#fff" strokeWidth="1.2" />
 
       <g fontFamily={FONT}>
         <text x="20" y="41" fontSize="30" fontWeight="600" fill="#1e8e3e" letterSpacing="-0.6">{signed}</text>
         <text x="21" y="57" fontSize="11" fill="#6e6e73">change</text>
 
-        <circle cx="226" cy="25" r="3.5" fill="#fff" stroke="#1d1d1f" strokeWidth="1.8" />
+        <circle cx="226" cy="25" r="4.4" fill="#6e6e73" />
         <text x="236" y="29" fontSize="12" fontWeight="500" fill="#1d1d1f">Born at {birthvalue?.toFixed(0)} ppm CO₂</text>
         <circle cx="226" cy="45" r="4.4" fill="#1e8e3e" />
         <text x="236" y="49" fontSize="12" fontWeight="500" fill="#1d1d1f">Most recent: {currentvalue} ppm</text>

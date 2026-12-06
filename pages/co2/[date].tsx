@@ -91,7 +91,7 @@ const CO2Page = ({ date, ppm, difference, latest, range }: Props) => {
           </h1>
           <p className="page-actions">
             <Link className="text-btn" href={{ pathname: '/', query: { date } }}>
-              <SlideArrow direction="back" /> Try another date
+              <SlideArrow direction="back" /> <span className="text-btn-label">Try another date</span>
             </Link>
           </p>
 

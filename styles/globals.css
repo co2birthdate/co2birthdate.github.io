@@ -6,7 +6,7 @@
   --color-muted: #6e6e73;
   --color-hairline: #d2d2d7;
   --color-surface: #f5f5f7;
-  --color-accent: #1e8e3e; /* logo, large "+%" mark only: 4.2:1 on white passes as large text */
+  --color-accent: #1e8e3e; /* logo, large "+%" mark and the scale's rise (birth to now), as in the shield: 4.2:1 on white passes as large text and graphics */
   --color-link: #137333; /* text links at rest: 5.9:1 on white */
   --color-link-hover: #0d5426;
   --color-down: #b3261e;
@@ -141,7 +141,14 @@
     color: var(--color-link); background: none; text-decoration: none; border: 0; cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
-  .text-btn:hover, .text-btn:focus-visible { color: var(--color-link-hover); text-decoration: underline; text-underline-offset: .15em; }
+  .text-btn:hover, .text-btn:focus-visible { color: var(--color-link-hover); text-decoration: none; }
+  /* underline grows from the left under the words only, as in the footer. Departure from "one moving
+     thing per interaction" (the arrow also travels), chosen by the owner 2026-12-06 */
+  .text-btn-label { position: relative; }
+  .text-btn-label::after { content: ''; position: absolute; inset-inline: 0; inset-block-end: -.1em; block-size: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; }
+  .text-btn:focus-visible .text-btn-label::after { transform: none; }
+  @media (hover: hover) { .text-btn:hover .text-btn-label::after { transform: none; } }
+  @media (prefers-reduced-motion: no-preference) { .text-btn-label::after { transition: transform 300ms var(--ease); } }
 
   /* masked loop: the glyph leaves its window the way it points, a copy follows it in */
   .slide-arrow { position: relative; display: inline-block; inline-size: 1em; block-size: 1em; overflow: clip; flex: none; }
@@ -310,10 +317,10 @@
 
   /* the card is a size container: on a narrow card the two labels cannot sit side by side */
   .tile--wide { container-type: inline-size; }
-  .scale-track { position: relative; block-size: .5rem; margin-block-start: 3.25rem; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px var(--color-hairline); }
-  .scale-fill { position: absolute; inset-block: 0; border-radius: 999px; background: var(--color-ink); transform-origin: left; }
-  .pin { position: absolute; inset-block-start: 50%; inline-size: .875rem; block-size: .875rem; margin: -.4375rem 0 0 -.4375rem; border-radius: 50%; border: 2px solid var(--color-ink); background: #fff; }
-  .pin--now { background: var(--color-ink); }
+  .scale-track { position: relative; block-size: .25rem; margin-block-start: 3.25rem; border-radius: 999px; background: #c7c7cc; } /* the shield's gray line */
+  .scale-fill { position: absolute; inset-block: 0; border-radius: 999px; background: var(--color-accent); transform-origin: left; }
+  .pin { position: absolute; inset-block-start: 50%; inline-size: .875rem; block-size: .875rem; margin: -.4375rem 0 0 -.4375rem; border-radius: 50%; border: 2px solid #fff; background: var(--color-muted); } /* the shield's dots: fill and a white ring */
+  .pin--now { background: var(--color-accent); }
   /* each pin carries its value and its meaning: no separate key */
   .pin-label { position: absolute; inset-block-end: calc(100% + .5rem); inset-inline-start: 50%; translate: -50% 0; font-size: var(--text-small); line-height: 1.43; white-space: nowrap; color: var(--color-muted); }
   .pin-label strong { color: var(--color-ink); font-size: var(--text-body); font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }

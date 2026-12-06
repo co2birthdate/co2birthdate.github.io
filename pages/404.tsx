@@ -12,7 +12,7 @@ const NotFound: PageWithLayout = () => (
       <p className="muted">This page could not be found.</p>
       <p className="mt-4">
         <Link className="text-btn" href="/">
-          <SlideArrow direction="back" /> Get back
+          <SlideArrow direction="back" /> <span className="text-btn-label">Get back</span>
         </Link>
       </p>
     </div>
