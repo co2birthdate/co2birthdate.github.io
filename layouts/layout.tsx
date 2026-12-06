@@ -1,10 +1,19 @@
 import Head from 'next/head'
-import { Fragment } from 'react'
+import { Fragment, type ReactNode } from 'react'
 
 import Nav from './nav'
 import { FooterSection, Copyright } from './footer'
 
-const Layout = ({ children, meta = [], title = 'CO₂ Birthdate!', before = null }) => (
+export type Meta = { content: string; name?: string; property?: string }
+
+type Props = {
+  children?: ReactNode
+  meta?: Meta[]
+  title?: string
+  before?: ReactNode
+}
+
+const Layout = ({ children, meta = [], title = 'CO₂ Birthdate!', before = null }: Props) => (
   <>
     <Head>
       <title>{title}</title>

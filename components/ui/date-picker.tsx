@@ -4,21 +4,25 @@
 // Keyboard: on a closed segment digits type the value (like a native date field) and ArrowUp/Down
 // step it; Enter/Space open the picker; inside it arrows move, Enter picks, Esc closes,
 // PageUp/PageDown change page.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type RefObject } from 'react'
+
+export type Ymd = { y: number; m: number; d: number }
+type Part = 'y' | 'm' | 'd'
+type Cell = { v: number; label: number | string; aria?: string; selected: boolean; disabled: boolean }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
-const LABEL = { y: 'Year', m: 'Month', d: 'Day' }
-const POP_LABEL = { y: 'Choose a year', m: 'Choose a month', d: 'Choose a day' }
+const LABEL: Record<Part, string> = { y: 'Year', m: 'Month', d: 'Day' }
+const POP_LABEL: Record<Part, string> = { y: 'Choose a year', m: 'Choose a month', d: 'Choose a day' }
 
-export const daysIn = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate()
-const pad = (n) => String(n).padStart(2, '0')
+export const daysIn = (y: number, m: number) => new Date(Date.UTC(y, m, 0)).getUTCDate()
+const pad = (n: number) => String(n).padStart(2, '0')
 const fmt = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-export const formatLong = ({ y, m, d }) => fmt.format(new Date(Date.UTC(y, m - 1, d)))
+export const formatLong = ({ y, m, d }: Ymd) => fmt.format(new Date(Date.UTC(y, m - 1, d)))
 
 // keep a date valid after one part changes: 31 Jan -> Feb gives 28/29; past the data end clamps
-export function clampDate({ y, m, d }, min, max) {
+export function clampDate({ y, m, d }: Ymd, min: Ymd, max: Ymd): Ymd {
   y = Math.min(max.y, Math.max(min.y, y))
   m = Math.min(12, Math.max(1, m))
   if (y === max.y && m > max.m) m = max.m
@@ -39,23 +43,32 @@ const useReducedMotion = () => {
   return reduced
 }
 
-export default function DatePicker({ value, onChange, onNotice, min, max, describedBy }) {
-  const root = useRef(null), pop = useRef(null), grid = useRef(null)
-  const parts = { y: useRef(null), m: useRef(null), d: useRef(null) }
-  const [open, setOpen] = useState(null)
+type Props = {
+  value: Ymd
+  onChange: (value: Ymd) => void
+  onNotice?: (note: string | null) => void
+  min: Ymd
+  max: Ymd
+  describedBy?: string
+}
+
+export default function DatePicker({ value, onChange, onNotice, min, max, describedBy }: Props) {
+  const root = useRef<HTMLDivElement>(null), pop = useRef<HTMLDivElement>(null), grid = useRef<HTMLDivElement>(null)
+  const parts: Record<Part, RefObject<HTMLButtonElement | null>> = { y: useRef(null), m: useRef(null), d: useRef(null) }
+  const [open, setOpen] = useState<Part | null>(null)
   const [page, setPage] = useState(0) // first year of the year page, or year*12+month-1 for days
   const [up, setUp] = useState(false)
-  const typed = useRef({ part: null, buf: '', t: 0 })
+  const typed = useRef<{ part: Part | null; buf: string; t: number }>({ part: null, buf: '', t: 0 })
   const reduced = useReducedMotion()
-  const [rove, setRove] = useState(null) // the one cell that is a tab stop (roving tabindex)
+  const [rove, setRove] = useState<number | null>(null) // the one cell that is a tab stop (roving tabindex)
 
-  const after = useCallback((y, m, d) => y > max.y || (y === max.y && (m > max.m || (m === max.m && d > max.d))), [max])
+  const after = useCallback((y: number, m: number, d: number) => y > max.y || (y === max.y && (m > max.m || (m === max.m && d > max.d))), [max])
 
-  const show = useCallback((part) => {
+  const show = useCallback((part: Part) => {
     setPage(part === 'y' ? Math.max(min.y, value.y - (value.y - min.y) % 12) : part === 'd' ? value.y * 12 + value.m - 1 : 0)
     setOpen(part)
   }, [min.y, value])
-  const hide = useCallback((focusPart) => {
+  const hide = useCallback((focusPart?: Part | null) => {
     setOpen(null)
     if (focusPart) parts[focusPart].current?.focus()
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -74,7 +87,7 @@ export default function DatePicker({ value, onChange, onNotice, min, max, descri
   useEffect(() => {
     if (!open) return
     const onMove = () => requestAnimationFrame(place)
-    const onDown = (e) => { if (!root.current.contains(e.target)) hide() }
+    const onDown = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) hide() }
     addEventListener('resize', onMove); addEventListener('scroll', onMove, { passive: true })
     document.addEventListener('pointerdown', onDown)
     return () => { removeEventListener('resize', onMove); removeEventListener('scroll', onMove); document.removeEventListener('pointerdown', onDown) }
@@ -82,28 +95,28 @@ export default function DatePicker({ value, onChange, onNotice, min, max, descri
   // focus the selected cell (or the first enabled one) when a view opens
   useEffect(() => {
     if (!open || !grid.current) return
-    const cell = grid.current.querySelector('[aria-selected="true"]:not(:disabled)') || grid.current.querySelector('.pop-cell:not(:disabled)')
+    const cell = grid.current.querySelector<HTMLElement>('[aria-selected="true"]:not(:disabled)') || grid.current.querySelector<HTMLElement>('.pop-cell:not(:disabled)')
     cell?.focus()
   }, [open])
 
   // every change clears the correction note; typing passes a note when it had to adjust the value
   useEffect(() => { setRove(null) }, [open, page])
 
-  const set = (next, note = null) => { onChange(clampDate(next, min, max)); onNotice?.(note) }
+  const set = (next: Ymd, note: string | null = null) => { onChange(clampDate(next, min, max)); onNotice?.(note) }
 
-  function pick(v) {
+  function pick(v: number) {
     if (open === 'y') { set({ ...value, y: v }); show('m') }
     else if (open === 'm') { set({ ...value, m: v }); setOpen('d'); setPage(value.y * 12 + v - 1) }
     else { set({ y: Math.floor(page / 12), m: page % 12 + 1, d: v }); hide('d') }
   }
-  function nav(dir) {
+  function nav(dir: number) {
     if (open === 'y') setPage(page + dir * 12)
     else if (open === 'm') set({ ...value, y: value.y + dir })
     else setPage(page + dir)
   }
 
   // typing digits on a closed segment, like a native date field
-  function onSegmentKey(part, e) {
+  function onSegmentKey(part: Part, e: KeyboardEvent<HTMLButtonElement>) {
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       e.preventDefault()
       set({ ...value, [part]: value[part] + (e.key === 'ArrowUp' ? 1 : -1) })
@@ -140,20 +153,21 @@ export default function DatePicker({ value, onChange, onNotice, min, max, descri
     if (buf.length === 2 || n * 10 > (part === 'm' ? 12 : 31)) typed.current.buf = ''
   }
 
-  function onPopKey(e) {
+  function onPopKey(e: KeyboardEvent<HTMLDivElement>) {
     if (e.key === 'Escape') { e.preventDefault(); hide(open); return }
     if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); nav(e.key === 'PageUp' ? -1 : 1); return }
     const cols = open === 'd' ? 7 : 4
-    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[e.key]
-    if (!step || !e.target.classList.contains('pop-cell')) return
+    const step = ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols } as Record<string, number>)[e.key]
+    const from = e.target as HTMLButtonElement
+    if (!step || !from.classList.contains('pop-cell') || !grid.current) return
     e.preventDefault()
-    const cells = [...grid.current.querySelectorAll('.pop-cell')]
-    let j = cells.indexOf(e.target) + step
+    const cells = [...grid.current.querySelectorAll<HTMLButtonElement>('.pop-cell')]
+    let j = cells.indexOf(from) + step
     while (cells[j] && cells[j].disabled) j += Math.sign(step)
     cells[j]?.focus()
   }
 
-  let title = '', cells = [], prevDisabled = false, nextDisabled = false
+  let title = '', cells: Cell[] = [], prevDisabled = false, nextDisabled = false
   if (open === 'y') {
     title = `${page} - ${page + 11}`
     for (let y = page; y < page + 12; y++) cells.push({ v: y, label: y, selected: y === value.y, disabled: y < min.y || y > max.y })
@@ -172,7 +186,7 @@ export default function DatePicker({ value, onChange, onNotice, min, max, descri
   // cells grouped in rows for the grid role: 4 across for years and months, 7 for days (leading gaps as nulls)
   const cols = open === 'd' ? 7 : 4
   const lead = open === 'd' ? (new Date(Date.UTC(Math.floor(page / 12), page % 12, 1)).getUTCDay() + 6) % 7 : 0
-  const flat = [...Array.from({ length: lead }, () => null), ...cells]
+  const flat: (Cell | null)[] = [...Array.from({ length: lead }, () => null), ...cells]
   const rows = Array.from({ length: Math.ceil(flat.length / cols) }, (_, i) => flat.slice(i * cols, i * cols + cols))
   const first = cells.find((c) => c.selected && !c.disabled) || cells.find((c) => !c.disabled)
   const target = rove ?? first?.v
@@ -181,9 +195,9 @@ export default function DatePicker({ value, onChange, onNotice, min, max, descri
     <div
       ref={root}
       className={`picker${open ? ' is-open' : ''}`}
-      onBlur={(e) => { if (open && e.relatedTarget && !root.current.contains(e.relatedTarget)) hide() }}
+      onBlur={(e: FocusEvent<HTMLDivElement>) => { if (open && e.relatedTarget && !root.current?.contains(e.relatedTarget)) hide() }}
     >
-      {['y', 'm', 'd'].map((p) => (
+      {(['y', 'm', 'd'] as const).map((p) => (
         <button
           key={p}
           ref={parts[p]}

@@ -1,3 +1,4 @@
+import type { CSSProperties, ReactNode } from 'react'
 import Link from 'next/link'
 import LogoMark from '../components/ui/logo-mark'
 
@@ -9,13 +10,13 @@ const GitHubIcon = () => (
 
 // "CO₂ Birthdate" split into letters, so each can hop in a wave after the cloud starts to boil
 // (see .wordmark .l in styles/globals.css). Decorative: the link carries the accessible name.
-const UNITS = [
+const UNITS: [ReactNode][] = [
   ['C'], ['O'], [<sub key="2">2</sub>], [' '], ['B'], ['i'], ['r'], ['t'], ['h'], ['d'], ['a'], ['t'], ['e'],
 ]
 const Wordmark = () => (
   <span className="wordmark" aria-hidden="true">
     {UNITS.map(([u], i) => (
-      <span key={i} className="l" style={{ '--i': i }}>{u === ' ' ? '\u00a0' : u}</span>
+      <span key={i} className="l" style={{ '--i': i } as CSSProperties}>{u === ' ' ? '\u00a0' : u}</span>
     ))}
   </span>
 )

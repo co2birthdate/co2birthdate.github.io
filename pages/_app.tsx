@@ -1,3 +1,6 @@
+import type { ReactNode } from 'react'
+import type { AppProps } from 'next/app'
+import type { NextPage } from 'next'
 import Head from 'next/head'
 import Router from 'next/router'
 import localFont from 'next/font/local'
@@ -14,14 +17,20 @@ const inter = localFont({
   variable: '--font-inter',
 })
 
-const NoLayout = ({ children }) => children
+// a page may set `Layout` (see layouts/layout.tsx); without one it renders as is
+export type LayoutFn = (props: { children: ReactNode }) => ReactNode
+export type PageWithLayout<P = object> = NextPage<P> & { Layout?: LayoutFn }
+
+const NoLayout: LayoutFn = ({ children }) => children
 
 // nprogress
 Router.events.on('routeChangeStart', () => NProgress.start())
 Router.events.on('routeChangeComplete', () => NProgress.done())
 Router.events.on('routeChangeError', () => NProgress.done())
 
-export default function App({ Component, pageProps, err }) {
+type Props = AppProps & { Component: PageWithLayout; err?: Error }
+
+export default function App({ Component, pageProps, err }: Props) {
   const Layout = Component.Layout || NoLayout
 
   return (

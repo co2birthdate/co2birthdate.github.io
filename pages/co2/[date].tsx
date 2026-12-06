@@ -1,5 +1,8 @@
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import type { GetStaticPaths, GetStaticProps } from 'next'
 import { parse, format } from 'date-fns'
 
 import Layout from '../../layouts/layout'
@@ -11,16 +14,16 @@ import { CakeIcon, GiftIcon } from '../../components/ui/party-icons'
 import CopyButton, { useCopy } from '../../components/ui/copy-button'
 import CopyLink from '../../components/ui/copy-link'
 import SocialIcon from '../../components/ui/social-icons'
-import { getCo2Data, getCo2ByDate, getCo2Series, getCo2Range } from '../../lib/api'
+import { getCo2Data, getCo2ByDate, getCo2Series, getCo2Range, type Co2Range, type Co2Row } from '../../lib/api'
 import { BASE_PATH, DATE_FORMAT, DEFAULT_DATE, SITE_NAME, WEBSITE_URL } from '../../lib/constants'
 
 // The shield animates through the <style> in the SVG itself. A browser keeps a decoded image and does
 // not replay it on a reload (Safari shows the finished frame), so after mount the page asks for the
 // file with a throwaway query: a new image, which plays once. The server HTML has the plain <img> in
 // <noscript>.
-const ShieldPreview = ({ date, alt }) => {
+const ShieldPreview = ({ date, alt }: { date: string; alt: string }) => {
   const src = `${BASE_PATH}/shields/${date}.svg`
-  const [live, setLive] = useState(null)
+  const [live, setLive] = useState<string | null>(null)
   useEffect(() => { setLive(`${src}?${Date.now()}`) }, [src])
   return (
     <div className="shield-box">
@@ -30,7 +33,7 @@ const ShieldPreview = ({ date, alt }) => {
   )
 }
 
-const CodeBlock = ({ title, code }) => {
+const CodeBlock = ({ title, code }: { title: string; code: string }) => {
   const [done, copy] = useCopy(code)
   return (
     <div className="code">
@@ -43,7 +46,16 @@ const CodeBlock = ({ title, code }) => {
   )
 }
 
-const CO2Page = ({ date, ppm, difference, latest, range }) => {
+type Props = {
+  date: string
+  ppm: number
+  difference: string
+  latest: Co2Row
+  range: Co2Range
+}
+type Params = { date: string }
+
+const CO2Page = ({ date, ppm, difference, latest, range }: Props) => {
   const pageUrl = `${WEBSITE_URL}/co2/${date}`
   const pageUrlEncoded = encodeURIComponent(pageUrl)
   const shareText = `My CO₂ birthdate is ${ppm} ppm. Today we are at ${latest.ppm} ppm. That's a change of ${difference}%!`
@@ -133,7 +145,7 @@ const CO2Page = ({ date, ppm, difference, latest, range }) => {
   )
 }
 
-export const getStaticPaths = async () => {
+export const getStaticPaths: GetStaticPaths<Params> = async () => {
   const co2Data = await getCo2Data()
 
   return {
@@ -142,20 +154,20 @@ export const getStaticPaths = async () => {
   }
 }
 
-export const getStaticProps = async ({ params }) => {
+// fs and react-dom/server are used only here: Next.js leaves them out of the browser bundle
+export const getStaticProps: GetStaticProps<Props, Params> = async ({ params }) => {
+  if (!params) throw new Error('getStaticProps without params')
   const date = parse(params.date, DATE_FORMAT, new Date(DEFAULT_DATE))
   const { co2, latest, difference } = await getCo2ByDate(date)
   const range = await getCo2Range()
 
-  const fs = require('fs')
-  const ReactDOMServer = require('react-dom/server')
   const distDirSvg = 'public/shields'
 
-  if (!fs.existsSync(distDirSvg)) {
-    fs.mkdirSync(distDirSvg, { recursive: true })
+  if (!existsSync(distDirSvg)) {
+    mkdirSync(distDirSvg, { recursive: true })
   }
 
-  fs.writeFileSync(`${distDirSvg}/${params.date}.svg`, ReactDOMServer.renderToStaticMarkup(
+  writeFileSync(`${distDirSvg}/${params.date}.svg`, renderToStaticMarkup(
     <Shield
       birthvalue={co2.ppm}
       currentvalue={latest.ppm}

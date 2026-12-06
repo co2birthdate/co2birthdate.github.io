@@ -16,7 +16,9 @@ const GIFT = [
 ]
 
 // Each path gets a role so hover can move the parts that matter: the candle flame, the gift's lid.
-const Icon = ({ name, paths, roles }) => (
+type IconProps = { name: string; paths: string[]; roles: string[] }
+
+const Icon = ({ name, paths, roles }: IconProps) => (
   <svg className={`party-icon party-icon--${name}`} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
     {paths.map((d, i) => <path key={d} d={d} className={roles[i]} />)}
   </svg>

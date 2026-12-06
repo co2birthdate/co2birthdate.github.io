@@ -6,15 +6,15 @@
 // - While the pointer is over the cake the globe spins (eased start, about 40°/s) and thick puffs
 //   of smoke rise from the stacks; after the pointer leaves the globe coasts and slows over 5-6s.
 //   A tap starts the same for 3s on touch screens. Nothing moves under prefers-reduced-motion.
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 import { BASE_PATH } from '../../lib/constants'
 
 const TO_RAD = Math.PI / 180
 const CENTER = [-35, 22] // lon, lat facing the viewer: the Atlantic (same as globe-land.svg)
 const SIN0 = Math.sin(CENTER[1] * TO_RAD), COS0 = Math.cos(CENTER[1] * TO_RAD)
 // stack tops in % of the illustration (public/img/co2birthdatecake_min2.png, 653 x 871)
-const STACKS = [[45, 16], [50.5, 15], [57, 15.5]]
-const CIRCLES = [[18, 30, 12], [32, 20, 15], [46, 30, 12], [32, 33, 12]]
+const STACKS: [number, number][] = [[45, 16], [50.5, 15], [57, 15.5]]
+const CIRCLES: [number, number, number][] = [[18, 30, 12], [32, 20, 15], [46, 30, 12], [32, 33, 12]]
 
 function puffSvg() {
   const ns = 'http://www.w3.org/2000/svg'
@@ -25,13 +25,13 @@ function puffSvg() {
     g.setAttribute('class', cls)
     for (const [cx, cy, r] of CIRCLES) {
       const c = document.createElementNS(ns, 'circle')
-      c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', r)
+      c.setAttribute('cx', String(cx)); c.setAttribute('cy', String(cy)); c.setAttribute('r', String(r))
       g.append(c)
     }
     svg.append(g)
   }
   const h = document.createElementNS(ns, 'circle')
-  h.setAttribute('class', 'h'); h.setAttribute('cx', 27); h.setAttribute('cy', 15); h.setAttribute('r', 5)
+  h.setAttribute('class', 'h'); h.setAttribute('cx', '27'); h.setAttribute('cy', '15'); h.setAttribute('r', '5')
   svg.append(h)
   return svg
 }
@@ -50,25 +50,31 @@ export function HeroGlobe() {
 
 // Wires the motion to the hero; `stageRef` is the cake's box (the hover target), `smokeRef` the
 // layer the puffs go into.
-export function useHeroMotion(stageRef, smokeRef) {
+type DivRef = RefObject<HTMLDivElement | null>
+
+export function useHeroMotion(stageRef: DivRef, smokeRef: DivRef) {
   const started = useRef(false)
   useEffect(() => {
-    const stage = stageRef.current, layer = smokeRef.current
-    if (!stage || started.current) return
+    const stage = stageRef.current, smokeLayer = smokeRef.current
+    if (!stage || !smokeLayer || started.current) return
+    const layer: HTMLDivElement = smokeLayer // narrowed once, for the closures below
     started.current = true
-    const hero = stage.closest('.hero'), box = hero.querySelector('.hero-globe'), img = box.querySelector('.globe')
+    const hero = stage.closest<HTMLElement>('.hero')!, box = hero.querySelector<HTMLElement>('.hero-globe')!, img = box.querySelector<HTMLImageElement>('.globe')!
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-    let raf = 0, timer = 0, off = 0, lambda0 = CENTER[0] * TO_RAD, speed = 0, target = 0, alive = true
-    let pts = [], k = 1, back, front, bctx, fctx
+    let raf = 0, lambda0 = CENTER[0] * TO_RAD, speed = 0, target = 0, alive = true
+    let timer: ReturnType<typeof setInterval> | 0 = 0, off: ReturnType<typeof setTimeout> | undefined
+    let pts: [number, number, number][] = [], k = 1
+    let back: HTMLCanvasElement | undefined, front: HTMLCanvasElement | undefined
+    let bctx!: CanvasRenderingContext2D, fctx!: CanvasRenderingContext2D
     // where the cake is opaque, in front-canvas pixels: front dots there are dimmed, so the
     // globe passes over the cake like glass without busying the drawing
-    let mask = null, maskW = 0
-    const cake = stage.querySelector('.cake')
+    let mask: Uint8ClampedArray | null = null, maskW = 0
+    const cake = stage.querySelector<HTMLImageElement>('.cake')
 
-    const mk = (cls) => { const c = document.createElement('canvas'); c.className = `globe-canvas ${cls}`; c.setAttribute('aria-hidden', 'true'); box.prepend(c); return c }
+    const mk = (cls: string) => { const c = document.createElement('canvas'); c.className = `globe-canvas ${cls}`; c.setAttribute('aria-hidden', 'true'); box.prepend(c); return c }
     function size() {
       const r = box.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2)
-      for (const c of [back, front]) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr) }
+      for (const c of [back!, front!]) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr) }
       k = (r.width / 400) * dpr // the projection works in the SVG's 400-unit box, radius 190
       buildMask()
     }
@@ -77,17 +83,17 @@ export function useHeroMotion(stageRef, smokeRef) {
       const off = document.createElement('canvas')
       off.width = front.width; off.height = front.height
       const r = box.getBoundingClientRect(), c = cake.getBoundingClientRect(), s = front.width / r.width
-      const ctx = off.getContext('2d', { willReadFrequently: true })
+      const ctx = off.getContext('2d', { willReadFrequently: true })!
       ctx.drawImage(cake, (c.left - r.left) * s, (c.top - r.top) * s, c.width * s, c.height * s)
       mask = ctx.getImageData(0, 0, off.width, off.height).data
       maskW = off.width
     }
-    const onCake = (x, y) => {
+    const onCake = (x: number, y: number) => {
       if (!mask || x < 0 || y < 0 || x >= maskW) return false
       return mask[((y | 0) * maskW + (x | 0)) * 4 + 3] > 64
     }
     function draw() {
-      bctx.clearRect(0, 0, back.width, back.height); fctx.clearRect(0, 0, front.width, front.height)
+      bctx.clearRect(0, 0, back!.width, back!.height); fctx.clearRect(0, 0, front!.width, front!.height)
       const R = 190 * k, C = 200 * k
       for (const [lam, sinP, cosP] of pts) {
         const dl = lam - lambda0, cosDl = Math.cos(dl)
@@ -135,21 +141,21 @@ export function useHeroMotion(stageRef, smokeRef) {
       if (!timer) { puff(); timer = setInterval(puff, 180) }
     }
     function stop() { target = 0; clearInterval(timer); timer = 0 }
-    const enter = (e) => { if (e.pointerType === 'mouse') start() }
-    const leave = (e) => { if (e.pointerType === 'mouse') stop() }
-    const down = (e) => { if (e.pointerType !== 'mouse') { start(); off = setTimeout(stop, 3000) } }
+    const enter = (e: PointerEvent) => { if (e.pointerType === 'mouse') start() }
+    const leave = (e: PointerEvent) => { if (e.pointerType === 'mouse') stop() }
+    const down = (e: PointerEvent) => { if (e.pointerType !== 'mouse') { start(); off = setTimeout(stop, 3000) } }
     const resize = () => { if (pts.length) { size(); draw() } }
 
-    fetch(`${BASE_PATH}/globe-points.json`).then((r) => r.json()).then((points) => {
+    fetch(`${BASE_PATH}/globe-points.json`).then((r) => r.json()).then((points: [number, number][]) => {
       if (!alive) return
       pts = points.map(([lon, lat]) => [lon * TO_RAD, Math.sin(lat * TO_RAD), Math.cos(lat * TO_RAD)])
       back = mk('globe-canvas--back'); front = mk('globe-canvas--front')
-      bctx = back.getContext('2d'); fctx = front.getContext('2d')
+      bctx = back.getContext('2d')!; fctx = front.getContext('2d')!
       bctx.fillStyle = fctx.fillStyle = '#636366'
       size(); draw()
       // the cake's entrance scales it from .96: measure again once it has settled
       const settle = () => setTimeout(() => { buildMask(); draw() }, 700)
-      if (cake.complete) settle(); else cake.addEventListener('load', settle, { once: true })
+      if (!cake || cake.complete) settle(); else cake.addEventListener('load', settle, { once: true })
       hero.classList.add('is-live') // the canvases replace the static SVG dots
       img.hidden = true
     }).catch(() => {}) // the static SVG stays
