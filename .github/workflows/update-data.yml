@@ -2,9 +2,12 @@ name: update data and deploy
 
 # Rebuilds the site when co2birthdate/dataops has new data (its own workflow commits on Sundays at
 # 04:00 UTC). Runs daily so a late or dropped dataops run is picked up the next day; a day without
-# new data ends after the check. The submodule pointer is committed only after a successful deploy,
-# so a failed run is retried by the next one.
+# new data ends after the check. A push to main always rebuilds and deploys, so a merged change goes
+# live at once. The submodule pointer is committed only after a successful deploy, so a failed run
+# is retried by the next one; that commit is pushed with GITHUB_TOKEN, which starts no new run.
 on:
+  push:
+    branches: [main]
   schedule:
     - cron: '23 5 * * *'
   workflow_dispatch:
@@ -31,6 +34,7 @@ jobs:
     timeout-minutes: 30
     outputs:
       changed: ${{ steps.check.outputs.changed }}
+      build: ${{ steps.check.outputs.build }}
       sha: ${{ steps.check.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
@@ -50,6 +54,9 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "dataops is up to date at $current"
           fi
+          if [ "$latest" != "$current" ] || [ "${{ github.event_name }}" = push ] || [ "${{ inputs.force }}" = true ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: move the submodule to dataops main
         if: steps.check.outputs.changed == 'true'
@@ -58,13 +65,13 @@ jobs:
           git -C dataops checkout --quiet "${{ steps.check.outputs.sha }}"
 
       - uses: actions/setup-node@v4
-        if: steps.check.outputs.changed == 'true' || inputs.force
+        if: steps.check.outputs.build == 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
 
       - name: build
-        if: steps.check.outputs.changed == 'true' || inputs.force
+        if: steps.check.outputs.build == 'true'
         run: |
           npm ci
           npm run export
@@ -72,7 +79,7 @@ jobs:
       # GitHub Pages serves sites up to 1 GB. The site is about 210 MB (a small page and a shield per
       # date); the check stays as a guard against a build that writes full pages again.
       - name: check site size
-        if: steps.check.outputs.changed == 'true' || inputs.force
+        if: steps.check.outputs.build == 'true'
         run: |
           bytes=$(du -sb out | cut -f1)
           echo "out/ is $bytes bytes, $(find out -type f | wc -l) files"
@@ -82,13 +89,13 @@ jobs:
           fi
 
       - uses: actions/upload-pages-artifact@v4
-        if: (steps.check.outputs.changed == 'true' || inputs.force) && inputs.deploy != false
+        if: steps.check.outputs.build == 'true' && inputs.deploy != false
         with:
           path: out
 
   deploy:
     needs: build
-    if: (needs.build.outputs.changed == 'true' || inputs.force) && inputs.deploy != false
+    if: needs.build.outputs.build == 'true' && inputs.deploy != false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
