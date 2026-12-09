@@ -10,9 +10,11 @@
 // the SVG: no script, and all of it is off for readers who prefer reduced motion. The fill under the
 // line uses the same path (closed along the bottom): a dash length stops the stroke at the curve's end,
 // so the closing edges are filled but not drawn.
+import type { Co2Series } from '../lib/api'
+
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
 
-const style = (f) =>
+const style = (f: number) =>
   `.d{fill:none;stroke-width:2;stroke-linecap:round;stroke-dasharray:${f} 100;animation:d .9s ease both}` +
   '.p,.a{animation:p .4s .8s both}' +
   '.r{opacity:0;transform-box:fill-box;transform-origin:center;animation:r 2s ease-out 1.2s 3}' +
@@ -28,16 +30,25 @@ const X1 = 400
 const TOP = 60
 const BOTTOM = 94
 
-const r1 = (n) => Math.round(n * 10) / 10
+const r1 = (n: number) => Math.round(n * 10) / 10
 
-const Shield = ({ birthvalue, currentvalue, percentchange, birthdate, series, className }) => {
+type Props = {
+  birthvalue: number
+  currentvalue: number
+  percentchange: string // one decimal, as the page shows it
+  birthdate: string // yyyy-MM-dd
+  series: Co2Series
+  className?: string
+}
+
+const Shield = ({ birthvalue, currentvalue, percentchange, birthdate, series, className }: Props) => {
   const { t0, end, points, firstYear, lastYear } = series
   const ppms = points.map((p) => p.ppm)
   const lo = Math.min(...ppms)
   const hi = Math.max(...ppms)
-  const x = (t) => X0 + (t / end) * (X1 - X0)
-  const y = (ppm) => BOTTOM - ((ppm - lo) / (hi - lo)) * (BOTTOM - TOP)
-  const xy = points.map((p) => [x(p.t), y(p.ppm)])
+  const x = (t: number) => X0 + (t / end) * (X1 - X0)
+  const y = (ppm: number) => BOTTOM - ((ppm - lo) / (hi - lo)) * (BOTTOM - TOP)
+  const xy = points.map((p): [number, number] => [x(p.t), y(p.ppm)])
   // whole pixels in x (the step is ~12 px), one decimal in y: the line is a few bytes shorter. The path is
   // closed along the bottom for the fill; f is the share of its length that is the curve, in percent
   const curve = xy.reduce((sum, [px, py], i) => (i ? sum + Math.hypot(px - xy[i - 1][0], py - xy[i - 1][1]) : 0), 0)
@@ -84,13 +95,13 @@ const Shield = ({ birthvalue, currentvalue, percentchange, birthdate, series, cl
       <use href="#c" className="d" stroke="#1e8e3e" clipPath="url(#f)" />
       <circle className="r" cx={r1(X1)} cy={r1(yn)} r="4.4" fill="none" stroke="#1e8e3e" strokeWidth="1.5" />
       <circle className="p" cx={r1(X1)} cy={r1(yn)} r="5" fill="#1e8e3e" stroke="#fff" strokeWidth="1.2" />
-      <circle className="p" cx={r1(xb)} cy={r1(yb)} r="3.5" fill="#fff" stroke="#1d1d1f" strokeWidth="1.8" />
+      <circle className="p" cx={r1(xb)} cy={r1(yb)} r="5" fill="#6e6e73" stroke="#fff" strokeWidth="1.2" />
 
       <g fontFamily={FONT}>
         <text x="20" y="41" fontSize="30" fontWeight="600" fill="#1e8e3e" letterSpacing="-0.6">{signed}</text>
         <text x="21" y="57" fontSize="11" fill="#6e6e73">change</text>
 
-        <circle cx="226" cy="25" r="3.5" fill="#fff" stroke="#1d1d1f" strokeWidth="1.8" />
+        <circle cx="226" cy="25" r="4.4" fill="#6e6e73" />
         <text x="236" y="29" fontSize="12" fontWeight="500" fill="#1d1d1f">Born at {birthvalue?.toFixed(0)} ppm CO₂</text>
         <circle cx="226" cy="45" r="4.4" fill="#1e8e3e" />
         <text x="236" y="49" fontSize="12" fontWeight="500" fill="#1d1d1f">Most recent: {currentvalue} ppm</text>

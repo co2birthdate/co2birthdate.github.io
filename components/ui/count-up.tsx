@@ -5,12 +5,14 @@
 import { useEffect, useRef } from 'react'
 import { animate } from 'motion'
 
-const EASE_OUT = [0.22, 1, 0.36, 1] // fast start, long slow finish
+const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1] // fast start, long slow finish
 const DURATION = 0.5
 
-export default function CountUp({ value, decimals = 0, signed = false, suffix = '' }) {
-  const ref = useRef(null)
-  const text = (n) => `${signed && n > 0 ? '+' : ''}${n.toFixed(decimals)}${suffix}`
+type Props = { value: number; decimals?: number; signed?: boolean; suffix?: string }
+
+export default function CountUp({ value, decimals = 0, signed = false, suffix = '' }: Props) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const text = (n: number) => `${signed && n > 0 ? '+' : ''}${n.toFixed(decimals)}${suffix}`
 
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !ref.current) return

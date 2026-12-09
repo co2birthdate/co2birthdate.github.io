@@ -19,7 +19,9 @@ const PATHS = {
   ],
 }
 
-const SocialIcon = ({ name, cls }) => (
+export type SocialIconName = keyof typeof PATHS
+
+const SocialIcon = ({ name, cls }: { name: SocialIconName; cls?: string }) => (
   <svg className={cls} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
     {PATHS[name].map((d) => <path key={d} d={d} />)}
   </svg>

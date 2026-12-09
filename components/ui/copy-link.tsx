@@ -5,9 +5,9 @@ import { useEffect, useRef, useState } from 'react'
 import { copyText } from './copy-button'
 import SocialIcon from './social-icons'
 
-export default function CopyLink({ url }) {
+export default function CopyLink({ url }: { url: string }) {
   const [done, setDone] = useState(false)
-  const timer = useRef(0)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])
 
   const copy = async () => {

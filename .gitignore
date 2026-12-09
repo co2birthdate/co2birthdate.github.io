@@ -35,3 +35,6 @@ yarn-*.log*
 # vercel
 .vercel
 /.preview/
+
+# typescript
+*.tsbuildinfo

@@ -1,14 +1,17 @@
 // ppm scale: the lowest to the highest value in the data, with the birthdate and the most recent
 // measurement marked. The fill between them grows once on mount (motion, transform only).
 import { motion } from 'motion/react'
+import type { Co2Row } from '../../lib/api'
 
-const pct = (v, lo, hi) => Math.min(100, Math.max(0, ((v - lo) / (hi - lo)) * 100))
+const pct = (v: number, lo: number, hi: number) => Math.min(100, Math.max(0, ((v - lo) / (hi - lo)) * 100))
 
-export default function ScaleBar({ birth, latest, min, max }) {
+type Props = { birth: number; latest: number; min: Co2Row; max: Co2Row }
+
+export default function ScaleBar({ birth, latest, min, max }: Props) {
   const a = pct(birth, min.ppm, max.ppm), b = pct(latest, min.ppm, max.ppm)
   const from = Math.min(a, b), to = Math.max(a, b)
   // keep labels inside the bar's width, and apart when the two pins sit close together
-  const align = (p) => (p > 75 ? ' pin-label--end' : p < 25 ? ' pin-label--start' : '')
+  const align = (p: number) => (p > 75 ? ' pin-label--end' : p < 25 ? ' pin-label--start' : '')
   const below = Math.abs(a - b) < 30 ? ' pin-label--below' : ''
   return (
     <div
