@@ -99,8 +99,9 @@ const CO2Page = ({ date, ppm }: Props) => {
           </p>
 
           <section className="bento" aria-label="Your CO₂ numbers">
-            <div className="tile tile--hero tile--figure">
-              <span className="num big"><CountUp value={ppm} text={v.ppmText} /></span>
+            {/* two by two: then | now, the two changes since the date; the scale under them as context */}
+            <div className="tile tile--figure">
+              <span className="num mid"><CountUp value={ppm} text={v.ppmText} /></span>
               <span className="cap"><strong>ppm CO<sub>2</sub></strong> on this date</span>
             </div>
             <div className="tile tile--figure">
@@ -110,6 +111,10 @@ const CO2Page = ({ date, ppm }: Props) => {
             <div className="tile tile--figure">
               <span className="num mid"><span className="mark"><CountUp value={template ? 0 : parseFloat(v.changeText)} text={v.changeText} decimals={1} signed suffix="%" /></span></span>
               <span className="cap">that's your change</span>
+            </div>
+            <div className={v.emittedClass}>
+              <span className="num mid"><CountUp value={template ? 0 : parseFloat(v.emittedText) || 0} text={v.emittedText} suffix="%" /></span>
+              <span className="cap">of all the <strong>CO<sub>2</sub></strong> people have emitted since 1850 came after this date</span>
             </div>
             <div className="tile tile--wide">
               <ScaleBar view={v} facts={FACTS} />
