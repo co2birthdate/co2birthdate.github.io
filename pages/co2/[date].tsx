@@ -60,8 +60,10 @@ const CO2Page = ({ date, ppm, difference, latest, range }: Props) => {
   const pageUrlEncoded = encodeURIComponent(pageUrl)
   const shareText = `My CO₂ birthdate is ${ppm} ppm. Today we are at ${latest.ppm} ppm. That's a change of ${difference}%!`
   const shareTextEncoded = encodeURIComponent(shareText)
-  const codeHtml = `<img src="${WEBSITE_URL}/shields/${date}.svg" alt="${SITE_NAME} Shield for ${date}." />`
-  const codeMarkdown = `![${SITE_NAME} Shield for ${date}.](${WEBSITE_URL}/shields/${date}.svg)`
+  // an image cannot carry a link of its own (an <a> inside an SVG loaded as <img> is inert),
+  // so both snippets wrap the shield in a link to this page
+  const codeHtml = `<a href="${pageUrl}"><img src="${WEBSITE_URL}/shields/${date}.svg" alt="${SITE_NAME} Shield for ${date}." /></a>`
+  const codeMarkdown = `[![${SITE_NAME} Shield for ${date}.](${WEBSITE_URL}/shields/${date}.svg)](${pageUrl})`
 
   // where the browser has a native share sheet it replaces the three brand links (after mount,
   // so the server HTML always has the links)
