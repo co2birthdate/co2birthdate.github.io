@@ -8,10 +8,11 @@ import NProgress from 'nprogress'
 import { MotionConfig } from 'motion/react'
 import '../styles/globals.css'
 
-// Inter (OFL-1.1), self-hosted from @fontsource-variable/inter: latin subset, weight and optical-size
-// axes, so large headings get the Display cut. next/font adds a size-adjusted fallback (no shift).
+// Inter (OFL-1.1), self-hosted from @fontsource-variable/inter: weight and optical-size axes, so
+// large headings get the Display cut, cut to the characters the site sets (scripts/subset-font.sh).
+// next/font adds a size-adjusted fallback (no shift).
 const inter = localFont({
-  src: '../node_modules/@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2',
+  src: '../assets/fonts/inter-subset.woff2',
   weight: '100 900',
   display: 'swap',
   variable: '--font-inter',
