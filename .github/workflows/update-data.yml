@@ -1,0 +1,122 @@
+name: update data and deploy
+
+# Rebuilds the site when co2birthdate/dataops has new data (its own workflow commits on Sundays at
+# 04:00 UTC). Runs daily so a late or dropped dataops run is picked up the next day; a day without
+# new data ends after the check. The submodule pointer is committed only after a successful deploy,
+# so a failed run is retried by the next one.
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even if dataops has no new commit
+        type: boolean
+        default: false
+      deploy:
+        description: Deploy to Pages (off = build and size check only)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+      sha: ${{ steps.check.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: compare dataops master with the submodule pointer
+        id: check
+        run: |
+          latest=$(git ls-remote https://github.com/co2birthdate/dataops.git refs/heads/master | cut -f1)
+          current=$(git rev-parse HEAD:dataops)
+          echo "sha=$latest" >> "$GITHUB_OUTPUT"
+          if [ "$latest" != "$current" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "dataops $current -> $latest"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "dataops is up to date at $current"
+          fi
+
+      - name: move the submodule to dataops master
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          git -C dataops fetch --depth 1 origin "${{ steps.check.outputs.sha }}"
+          git -C dataops checkout --quiet "${{ steps.check.outputs.sha }}"
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.changed == 'true' || inputs.force
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: build
+        if: steps.check.outputs.changed == 'true' || inputs.force
+        run: |
+          npm ci
+          npm run export
+
+      # GitHub Pages serves sites up to 1 GB; the full site is close to it.
+      - name: check site size
+        if: steps.check.outputs.changed == 'true' || inputs.force
+        run: |
+          bytes=$(du -sb out | cut -f1)
+          echo "out/ is $bytes bytes, $(find out -type f | wc -l) files"
+          if [ "$bytes" -gt 1000000000 ]; then
+            echo "::error::out/ is over the 1 GB GitHub Pages limit"
+            exit 1
+          fi
+
+      - uses: actions/upload-pages-artifact@v4
+        if: (steps.check.outputs.changed == 'true' || inputs.force) && inputs.deploy != false
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    if: (needs.build.outputs.changed == 'true' || inputs.force) && inputs.deploy != false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  commit-pointer:
+    needs: [build, deploy]
+    if: needs.build.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: commit the new submodule pointer
+        run: |
+          sha=${{ needs.build.outputs.sha }}
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git pull --rebase --quiet
+          git update-index --cacheinfo "160000,$sha,dataops"
+          git diff --cached --quiet && exit 0
+          git commit -m "Update data to co2birthdate/dataops@${sha:0:7}"
+          git push

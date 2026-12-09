@@ -57,11 +57,13 @@ echo "https://co2birthdate.github.io/website" > listofurls.txt && find out/co2 -
 
 ### Deploy to github pages
 
-Once everything works fine, deploy the website to GitHub Pages (branch: `gh-pages`)
+The [update data and deploy](.github/workflows/update-data.yml) workflow publishes the site. It runs
+daily: when [dataops](https://github.com/co2birthdate/dataops) has new data, it builds the site,
+deploys it to GitHub Pages and commits the new `dataops` submodule pointer. To deploy code changes
+without new data, run it by hand with "force":
 ```
-npm run deploy
+gh workflow run update-data.yml -f force=true
 ```
-Because of the number of files, this can take some time.
 
 ## License
 
