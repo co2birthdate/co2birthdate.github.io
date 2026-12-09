@@ -1,36 +1,32 @@
 // ppm scale: the lowest to the highest value in the data, with the birthdate and the most recent
 // measurement marked. The fill between them grows once on mount (motion, transform only).
+// What depends on the date (positions, label classes, the description) comes ready from
+// lib/date-view.mjs.
 import { motion } from 'motion/react'
-import type { Co2Row } from '../../lib/api'
+import type { DateView, Facts } from '../../lib/date-view.mjs'
 
 const pct = (v: number, lo: number, hi: number) => Math.min(100, Math.max(0, ((v - lo) / (hi - lo)) * 100))
+const align = (p: number) => (p > 75 ? ' pin-label--end' : p < 25 ? ' pin-label--start' : '')
 
-type Props = { birth: number; latest: number; min: Co2Row; max: Co2Row }
+type Props = { view: DateView; facts: Facts }
 
-export default function ScaleBar({ birth, latest, min, max }: Props) {
-  const a = pct(birth, min.ppm, max.ppm), b = pct(latest, min.ppm, max.ppm)
-  const from = Math.min(a, b), to = Math.max(a, b)
-  // keep labels inside the bar's width, and apart when the two pins sit close together
-  const align = (p: number) => (p > 75 ? ' pin-label--end' : p < 25 ? ' pin-label--start' : '')
-  const below = Math.abs(a - b) < 30 ? ' pin-label--below' : ''
+export default function ScaleBar({ view, facts: { latest, range: { min, max } } }: Props) {
+  const now = pct(latest.ppm, min.ppm, max.ppm)
   return (
-    <div
-      role="img"
-      aria-label={`On a scale from ${min.ppm} to ${max.ppm} ppm, the lowest and highest values since ${min.date.slice(0, 4)}: your birthdate at ${birth.toFixed(0)} ppm, the most recent measurement at ${latest.toFixed(1)} ppm`}
-    >
+    <div role="img" aria-label={view.scaleLabel}>
       <div className="scale-track">
         <motion.div
           className="scale-fill"
-          style={{ insetInlineStart: `${from}%`, inlineSize: `${to - from}%` }}
+          style={{ insetInlineStart: view.fillStart, inlineSize: view.fillSize }}
           initial={{ scaleX: 0 }}
           animate={{ scaleX: 1 }}
           transition={{ duration: 0.6, delay: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
         />
-        <span className="pin" style={{ insetInlineStart: `${a}%` }}>
-          <span className={`pin-label${align(a)}${below}`}><strong>{birth.toFixed(0)}</strong> your birthdate</span>
+        <span className="pin" style={{ insetInlineStart: view.pinStart }}>
+          <span className={view.pinClass}><strong>{view.ppmText}</strong> your birthdate</span>
         </span>
-        <span className="pin pin--now" style={{ insetInlineStart: `${b}%` }}>
-          <span className={`pin-label${align(b)}`}><strong>{latest.toFixed(1)}</strong> most recent</span>
+        <span className="pin pin--now" style={{ insetInlineStart: `${now}%` }}>
+          <span className={`pin-label${align(now)}`}><strong>{latest.ppm.toFixed(1)}</strong> most recent</span>
         </span>
       </div>
       <div className="scale-legend">

@@ -28,8 +28,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    # The full export (~46,000 pages) took over an hour on a standard runner.
-    timeout-minutes: 180
+    timeout-minutes: 30
     outputs:
       changed: ${{ steps.check.outputs.changed }}
       sha: ${{ steps.check.outputs.sha }}
@@ -70,7 +69,8 @@ jobs:
           npm ci
           npm run export
 
-      # GitHub Pages serves sites up to 1 GB; the full site is close to it.
+      # GitHub Pages serves sites up to 1 GB. The site is about 210 MB (a small page and a shield per
+      # date); the check stays as a guard against a build that writes full pages again.
       - name: check site size
         if: steps.check.outputs.changed == 'true' || inputs.force
         run: |

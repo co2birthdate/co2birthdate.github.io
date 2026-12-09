@@ -8,9 +8,11 @@ import { animate } from 'motion'
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1] // fast start, long slow finish
 const DURATION = 0.5
 
-type Props = { value: number; decimals?: number; signed?: boolean; suffix?: string }
+// `text` is the final number as the page shows it (it comes with the page's other strings, see
+// lib/date-view.mjs); the frames on the way there are formatted here.
+type Props = { value: number; text: string; decimals?: number; signed?: boolean; suffix?: string }
 
-export default function CountUp({ value, decimals = 0, signed = false, suffix = '' }: Props) {
+export default function CountUp({ value, text: final, decimals = 0, signed = false, suffix = '' }: Props) {
   const ref = useRef<HTMLSpanElement>(null)
   const text = (n: number) => `${signed && n > 0 ? '+' : ''}${n.toFixed(decimals)}${suffix}`
 
@@ -21,15 +23,15 @@ export default function CountUp({ value, decimals = 0, signed = false, suffix = 
       duration: DURATION,
       ease: EASE_OUT,
       onUpdate: (n) => { el.textContent = text(n) },
-      onComplete: () => { el.textContent = text(value) },
+      onComplete: () => { el.textContent = final },
     })
     return () => controls.stop()
-  }, [value]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [value, final]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>
-      <span ref={ref} aria-hidden="true">{text(value)}</span>
-      <span className="sr-only">{text(value)}</span>
+      <span ref={ref} aria-hidden="true">{final}</span>
+      <span className="sr-only">{final}</span>
     </>
   )
 }
