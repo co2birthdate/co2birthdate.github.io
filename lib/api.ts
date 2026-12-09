@@ -1,4 +1,4 @@
-import { parse, isEqual } from 'date-fns'
+import { format } from 'date-fns'
 import { DATE_FORMAT } from './constants'
 
 import co2Json from '../dataops/output_data/co2.json'
@@ -29,11 +29,12 @@ const change = (from: number, to: number) => {
   return ((100 * (to - base)) / base).toFixed(1)
 }
 
+// every date page looks up its own row: one table, built once, instead of a scan of every row per
+// page (46,000 pages x 46,000 rows, each parsing a date, was most of the build time)
+const byDate = new Map(co2Data.map((row) => [row.date, row]))
+
 export const getCo2ByDate = async (date: Date) => {
-  const historical = co2Data.find((co2) => {
-    const dt = parse(co2.date, DATE_FORMAT, new Date())
-    return isEqual(dt, date)
-  })
+  const historical = byDate.get(format(date, DATE_FORMAT))
   // getStaticPaths only offers dates from the same data, so a miss is a build error
   if (!historical) throw new Error(`No CO2 value for ${date.toISOString()}`)
 
@@ -48,13 +49,16 @@ export const getCo2ByDate = async (date: Date) => {
 }
 
 // lowest and highest daily values in the data, for the date page's ppm scale
+let range: Co2Range | undefined
 export const getCo2Range = async (): Promise<Co2Range> => {
+  if (range) return range
   let min = co2Data[0], max = co2Data[0]
   for (const row of co2Data) {
     if (row.ppm < min.ppm) min = row
     if (row.ppm > max.ppm) max = row
   }
-  return { min, max }
+  range = { min, max }
+  return range
 }
 
 export const getLatest = async () => latestCo2Data
