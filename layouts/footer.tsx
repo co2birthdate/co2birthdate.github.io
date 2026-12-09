@@ -2,7 +2,7 @@ const ext = { rel: 'noopener noreferrer' }
 
 export const Copyright = () => (
   <p className="copyright">
-    © {new Date().getFullYear()} co2birthdate, (no trackers, no logs),{' '}
+    © {new Date().getFullYear()} co2birth.date, (no trackers, no logs),{' '}
     <a href="http://www.wtfpl.net" title="WTFPL - Do What the Fuck You Want to Public License" {...ext}>WTF Public License</a>
   </p>
 )
@@ -19,14 +19,14 @@ export const FooterSection = () => (
     <section>
       <h2>Created by</h2>
       <ul>
-        <li><a href="https://smalldata.dev/#about" {...ext}>Philip Shemella</a></li>
-        <li><a href="https://bowdenweb.com/" {...ext}>J. Albert Bowden II</a></li>
+        <li><a href="mailto:philshem@pm.me">Philip Shemella</a></li>
+        <li><a href="https://bowdenweb.com/" target="_blank" {...ext}>J. Albert Bowden II</a></li>
       </ul>
     </section>
     <section>
       <h2>Get in touch</h2>
       <ul>
-        <li>e-mail: <a href="mailto:info@co2birth.date" {...ext}>info@co2birth.date</a></li>
+        <li>e-mail: <a href="mailto:philshem@pm.me">philshem@pm.me</a></li>
       </ul>
     </section>
     <section>
