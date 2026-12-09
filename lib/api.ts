@@ -1,12 +1,12 @@
 import { format } from 'date-fns'
-import { DATE_FORMAT } from './constants'
+import { DATE_FORMAT, DEFAULT_DATE } from './constants'
+import { percentChange } from './date-view.mjs'
 
 import co2Json from '../dataops/output_data/co2.json'
 import latestJson from '../dataops/output_data/latest.json'
 
 // one daily value: the date as yyyy-MM-dd and CO2 in ppm
 export type Co2Row = { date: string; ppm: number }
-export type Co2Range = { min: Co2Row; max: Co2Row }
 export type Co2Series = {
   t0: number
   end: number
@@ -19,15 +19,6 @@ const co2Data: Co2Row[] = co2Json
 const latestCo2Data: Co2Row = latestJson
 
 export const getCo2Data = async () => co2Data
-
-// percent change from the value on the date to the latest one, one decimal. As before, the date's
-// value is rounded to a whole ppm first (it is the number the page shows). When the two values are
-// equal at the shown precision it is 0, not the -0.1% that rounding made of the latest date.
-const change = (from: number, to: number) => {
-  if (Math.abs(to - from) < 0.05) return (0).toFixed(1)
-  const base = Number(from.toFixed(0))
-  return ((100 * (to - base)) / base).toFixed(1)
-}
 
 // every date page looks up its own row: one table, built once, instead of a scan of every row per
 // page (46,000 pages x 46,000 rows, each parsing a date, was most of the build time)
@@ -43,25 +34,23 @@ export const getCo2ByDate = async (date: Date) => {
       date: historical.date,
       ppm: historical.ppm,
     },
-    difference: change(historical.ppm, latestCo2Data.ppm),
+    difference: percentChange(historical.ppm, latestCo2Data.ppm),
     latest: latestCo2Data,
   }
 }
 
-// lowest and highest daily values in the data, for the date page's ppm scale
-let range: Co2Range | undefined
-export const getCo2Range = async (): Promise<Co2Range> => {
-  if (range) return range
-  let min = co2Data[0], max = co2Data[0]
-  for (const row of co2Data) {
-    if (row.ppm < min.ppm) min = row
-    if (row.ppm > max.ppm) max = row
-  }
-  range = { min, max }
-  return range
-}
-
 export const getLatest = async () => latestCo2Data
+
+// The dates the build renders through Next.js, besides the template page: the first, the default, one
+// from the measured years and the latest. scripts/stubs.mjs checks its own output against these
+// pages before it writes a page for every date.
+export const getCheckDates = async (): Promise<string[]> =>
+  [...new Set([co2Data[0].date, DEFAULT_DATE, '1975-06-15', latestCo2Data.date])]
+
+// The dates that get a page and a shield. LHCI_SAMPLE keeps it to the check dates, enough for the
+// Lighthouse check in CI (.github/workflows/lighthouse.yml).
+export const getPageDates = async (): Promise<string[]> =>
+  process.env.LHCI_SAMPLE ? getCheckDates() : co2Data.map(({ date }) => date)
 
 // The curve for the shield: the mean of every fourth year (the daily values carry a seasonal swing
 // that would only add bytes to 46,000 files), from the first day to the latest value. `t` is the

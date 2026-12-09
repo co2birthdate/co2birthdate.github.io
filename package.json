@@ -11,7 +11,7 @@
     "clean": "rimraf public/shields/ out/ .next/ node_modules/.cache",
     "build": "next build",
     "preexport": "npm run clean",
-    "export": "next build && echo > out/.nojekyll",
+    "export": "next build && node scripts/stubs.mjs && echo > out/.nojekyll",
     "dev": "next dev",
     "test": "echo 'Error: no test specified'"
   },
