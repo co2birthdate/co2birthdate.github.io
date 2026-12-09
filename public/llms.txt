@@ -1,0 +1,23 @@
+# co2birth.date
+
+> co2birth.date shows how much the concentration of carbon dioxide (CO₂) in the atmosphere has risen since a given date, such as a birthday. For any date from 1900-01-01 to the latest measurement it gives the CO₂ level on that date in parts per million (ppm), the latest measured level, and the change between them in percent.
+
+The change is computed against the date's value rounded to a whole ppm: `100 × (latest − date) / date`. Values from 1958 on are daily measurements from Mauna Loa Observatory, Hawaii (Scripps CO₂ Program); earlier values come from a monthly dataset (ETH Zürich, Institute for Atmospheric and Climate Science), interpolated to every calendar day. The site rebuilds when new data arrives.
+
+## Pages
+
+- [Home](https://co2birthdate.github.io/): pick a date to open its page
+- [Date page](https://co2birthdate.github.io/co2/1990-12-31): one page per date at `https://co2birthdate.github.io/co2/yyyy-MM-dd`, with the CO₂ level on that date, the latest level, the change in percent and an embeddable badge
+- [Badge](https://co2birthdate.github.io/shields/1990-12-31.svg): an SVG badge per date at `https://co2birthdate.github.io/shields/yyyy-MM-dd.svg`, for embedding in other sites
+
+## Data
+
+- [co2.json](https://raw.githubusercontent.com/co2birthdate/dataops/main/output_data/co2.json): the CO₂ level in ppm for every calendar date since 1900-01-01, as `[{ "date": "yyyy-MM-dd", "ppm": number }]`
+- [co2.csv](https://raw.githubusercontent.com/co2birthdate/dataops/main/output_data/co2.csv): the same values as CSV
+- [latest.json](https://raw.githubusercontent.com/co2birthdate/dataops/main/output_data/latest.json): the latest measurement, as `{ "date": "yyyy-MM-dd", "ppm": number }`
+- [About the data](https://github.com/co2birthdate/dataops/blob/main/README.md): sources, licences and how the datasets are blended
+
+## Optional
+
+- [Scripps CO₂ Program, Mauna Loa record](https://scrippsco2.ucsd.edu/data/primary-mauna-loa-co2-record/): the source of the daily measurements (CC BY 4.0)
+- [Website source](https://github.com/co2birthdate/co2birthdate.github.io): the code of this site
