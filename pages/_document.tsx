@@ -15,7 +15,6 @@ export default function AppDocument() {
         <meta name="msapplication-TileImage" content={`${BASE_PATH}/favicons/ms-icon-144x144.png`} />
         <meta name="msapplication-TileColor" content={THEME} />
         <meta name="theme-color" content={THEME} />
-        <link rel="stylesheet" type="text/css" href={`${BASE_PATH}/css/nprogress.css`} />
       </Head>
       <body>
         <Main />
