@@ -28,7 +28,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # The full export (~46,000 pages) took over an hour on a standard runner.
+    timeout-minutes: 180
     outputs:
       changed: ${{ steps.check.outputs.changed }}
       sha: ${{ steps.check.outputs.sha }}
