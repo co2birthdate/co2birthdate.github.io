@@ -104,7 +104,7 @@ const CO2Page = ({ date, ppm, difference, latest, range }: Props) => {
             </div>
             <div className="tile tile--figure">
               <span className="num mid"><CountUp value={latest.ppm} decimals={1} /></span>
-              <span className="cap"><strong>ppm CO<sub>2</sub></strong> most recent measurement</span>
+              <span className="cap"><strong>ppm CO<sub>2</sub></strong> <a href="https://scrippsco2.ucsd.edu/data/primary-mauna-loa-co2-record/" {...ext}>most recent measurement</a></span>
             </div>
             <div className="tile tile--figure">
               <span className="num mid"><span className="mark"><CountUp value={Number(difference)} decimals={1} signed suffix="%" /></span></span>
