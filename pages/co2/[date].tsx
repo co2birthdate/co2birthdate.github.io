@@ -116,8 +116,8 @@ const CO2Page = ({ date, ppm, difference, latest, range }: Props) => {
           </section>
 
           <section>
-            <h2 className="t-h3">Share this shield on your blog or website!</h2>
-            <p className="measure muted">As the CO₂ levels change, the data in this shield will be updated.</p>
+            <h2 className="t-h3">Put this badge on your website</h2>
+            <p className="measure muted">Copy the code below into your page. The numbers update as new CO₂ data comes in.</p>
             {/* the file other sites embed, not an inline copy: an inline SVG would add ~2 KB to each of the 46,000
                 pages, and the published site must stay under GitHub Pages' 1 GB */}
             <ShieldPreview date={date} alt={`CO₂ birthdate: ${ppm} ppm: today we are ${difference}% higher`} />
