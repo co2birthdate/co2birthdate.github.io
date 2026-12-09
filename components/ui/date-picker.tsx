@@ -206,12 +206,13 @@ export default function DatePicker({ value, onChange, onNotice, min, max, descri
           aria-haspopup="dialog"
           aria-expanded={open === p}
           aria-describedby={describedBy}
-          aria-label={`${LABEL[p]}, ${p === 'y' ? value.y : pad(value[p])}`}
           onClick={() => (open === p ? hide() : show(p))}
           onKeyDown={(e) => onSegmentKey(p, e)}
         >
-          <span className="seg-label" aria-hidden="true">{LABEL[p]}</span>
-          <span className="seg-value" aria-hidden="true">{p === 'y' ? value.y : pad(value[p])}</span>
+          {/* the visible label and value are the accessible name ("Year 1990"), so voice control
+              users can say what they see (WCAG 2.5.3); the space is not rendered in the grid */}
+          <span className="seg-label">{LABEL[p]}</span>{' '}
+          <span className="seg-value">{p === 'y' ? value.y : pad(value[p])}</span>
         </button>
       ))}
       {open && (

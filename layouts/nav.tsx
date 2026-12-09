@@ -24,7 +24,7 @@ const Wordmark = () => (
 const Nav = () => (
   <header className="site-header" id="header">
     <nav className="wrap" aria-label="Main">
-      <Link href="/" className="logo" aria-label="CO₂ Birthdate home">
+      <Link href="/" className="logo" aria-label="CO₂ Birthdate">
         <LogoMark />
         <Wordmark />
       </Link>
