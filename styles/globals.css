@@ -302,12 +302,15 @@
   .party-icon + .party-icon { margin-inline-start: .1em; }
   .party-icon path { transform-box: fill-box; }
 
+  /* the same two columns at every width: each figure gets half the row, so its caption stays short */
   .bento { display: grid; gap: .75rem; margin-block-start: var(--space-head); grid-template-columns: 1fr 1fr; }
-  @media (min-width: 48rem) { .bento { grid-template-columns: 2fr 1fr 1fr; gap: 1rem; } }
+  @media (min-width: 48rem) { .bento { gap: 1rem; } }
   .tile { padding: clamp(1.25rem, 3vw, 2rem); border-radius: var(--radius-lg); background: var(--color-surface); }
-  .tile--hero, .tile--wide { grid-column: 1 / -1; }
-  @media (min-width: 48rem) { .tile--hero { grid-column: auto; } }
-  .tile--figure { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; }
+  .tile--wide { grid-column: 1 / -1; }
+  /* the caption right under its figure, not pushed to the tile's bottom */
+  .tile--figure { display: flex; flex-direction: column; }
+  /* past the emissions data its tile is hidden, and the change takes the whole row */
+  .tile--figure:has(+ .tile--empty) { grid-column: 1 / -1; }
   .num { display: block; font-weight: 600; font-variant-numeric: tabular-nums; }
   .num.big { font-size: var(--text-display); line-height: 1.05; letter-spacing: -0.035em; }
   .num.mid { font-size: var(--text-h2); line-height: 1.1; letter-spacing: -0.025em; }
