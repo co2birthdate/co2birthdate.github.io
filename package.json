@@ -7,12 +7,11 @@
     "node": ">=20.9.0"
   },
   "scripts": {
-    "start": "rimraf .preview && mkdir .preview && ln -s ../out .preview/website && serve -S -l 3000 .preview",
+    "start": "serve -S -l 3000 out",
     "clean": "rimraf public/shields/ out/ .next/ node_modules/.cache",
     "build": "next build",
     "preexport": "npm run clean",
     "export": "next build && echo > out/.nojekyll",
-    "deploy": "bash scripts/deploy.sh",
     "dev": "next dev",
     "test": "echo 'Error: no test specified'"
   },

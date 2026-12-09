@@ -12,7 +12,7 @@ export const FooterSection = () => (
     <section>
       <h2>About...</h2>
       <ul>
-        <li><a href="https://github.com/co2birthdate/dataops/blob/master/README.md" {...ext}>the data</a></li>
+        <li><a href="https://github.com/co2birthdate/dataops/blob/main/README.md" {...ext}>the data</a></li>
         <li><a href="https://en.wikipedia.org/wiki/Carbon_dioxide_in_Earth%27s_atmosphere#Anthropogenic_CO2_emissions" {...ext}>our CO<sub>2</sub> emissions</a></li>
       </ul>
     </section>

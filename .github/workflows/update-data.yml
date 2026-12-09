@@ -37,10 +37,10 @@ jobs:
         with:
           submodules: true
 
-      - name: compare dataops master with the submodule pointer
+      - name: compare dataops main with the submodule pointer
         id: check
         run: |
-          latest=$(git ls-remote https://github.com/co2birthdate/dataops.git refs/heads/master | cut -f1)
+          latest=$(git ls-remote https://github.com/co2birthdate/dataops.git refs/heads/main | cut -f1)
           current=$(git rev-parse HEAD:dataops)
           echo "sha=$latest" >> "$GITHUB_OUTPUT"
           if [ "$latest" != "$current" ]; then
@@ -51,7 +51,7 @@ jobs:
             echo "dataops is up to date at $current"
           fi
 
-      - name: move the submodule to dataops master
+      - name: move the submodule to dataops main
         if: steps.check.outputs.changed == 'true'
         run: |
           git -C dataops fetch --depth 1 origin "${{ steps.check.outputs.sha }}"

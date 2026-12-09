@@ -1,9 +1,8 @@
 import type { NextConfig } from 'next'
 import { execFileSync } from 'node:child_process'
 
-// The site is served from https://co2birthdate.github.io/website/.
-// After the repo is renamed to co2birthdate.github.io, set this to ''.
-const BASE_PATH = '/website'
+// The site is served from the root of https://co2birthdate.github.io/ (repo co2birthdate.github.io).
+const BASE_PATH = ''
 
 const nextConfig: NextConfig = {
   output: 'export',
