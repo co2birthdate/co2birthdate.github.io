@@ -114,6 +114,10 @@ const CO2Page = ({ date, ppm }: Props) => {
             <div className="tile tile--wide">
               <ScaleBar view={v} facts={FACTS} />
             </div>
+            <div className={v.emittedClass}>
+              <span className="num mid"><CountUp value={template ? 0 : parseFloat(v.emittedText) || 0} text={v.emittedText} suffix="%" /></span>
+              <span className="cap">of all the <strong>CO<sub>2</sub></strong> people have emitted since 1850 came after this date</span>
+            </div>
           </section>
 
           <section>

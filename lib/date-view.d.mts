@@ -1,5 +1,5 @@
 export type Row = { date: string; ppm: number }
-export type Facts = { latest: Row; range: { min: Row; max: Row } }
+export type Facts = { latest: Row; range: { min: Row; max: Row }; emitted: [number, number][] }
 export type Site = { url: string; name: string; base: string }
 export type DateView = {
   date: string
@@ -21,6 +21,8 @@ export type DateView = {
   facebookHref: string
   linkedinHref: string
   shareText: string
+  emittedText: string
+  emittedClass: string
 }
 
 export function percentChange(from: number, to: number): string
