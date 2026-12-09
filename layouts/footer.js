@@ -33,6 +33,7 @@ export const FooterSection = () => (
       <h2>Credits</h2>
       <ul>
         <li>Web-dev: <a href="http://tunyk.com" {...ext}>Mykola Tunyk</a></li>
+        <li>Data: <a href="https://scrippsco2.ucsd.edu" {...ext}>Scripps CO<sub>2</sub> Program</a>, <a href="https://creativecommons.org/licenses/by/4.0/" {...ext}>CC BY 4.0</a></li>
         <li>Illustration: <a href="http://fiverr.com/myanes" {...ext}>Marco Yanes</a></li>
         <li>Logo: <a href="https://thenounproject.com/chulvi" {...ext}>Alfonso López-Sanz</a></li>
       </ul>

@@ -308,6 +308,8 @@
   .cap strong { color: var(--color-ink); font-weight: 500; }
   .num .mark { color: var(--color-accent); }
 
+  /* the card is a size container: on a narrow card the two labels cannot sit side by side */
+  .tile--wide { container-type: inline-size; }
   .scale-track { position: relative; block-size: .5rem; margin-block-start: 3.25rem; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px var(--color-hairline); }
   .scale-fill { position: absolute; inset-block: 0; border-radius: 999px; background: var(--color-ink); transform-origin: left; }
   .pin { position: absolute; inset-block-start: 50%; inline-size: .875rem; block-size: .875rem; margin: -.4375rem 0 0 -.4375rem; border-radius: 50%; border: 2px solid var(--color-ink); background: #fff; }
@@ -319,11 +321,20 @@
   .pin-label--start { inset-inline-start: -.125rem; translate: none; }
   .pin-label--below { inset-block-end: auto; inset-block-start: calc(100% + .5rem); }
   .scale-track:has(.pin-label--below) + .scale-legend { margin-block-start: 3rem; }
+  /* the figure on top, its caption under it, as in the tiles above; the right one ends at the bar's end */
+  .scale-legend > span { display: flex; flex-direction: column; }
+  .scale-legend > span:last-child { align-items: flex-end; text-align: end; }
   .scale-legend strong { color: var(--color-ink); font-size: var(--text-body); font-weight: 600; letter-spacing: -0.01em; }
+  @container (max-width: 34rem) {
+    .pin:not(.pin--now) .pin-label { inset-block-end: auto; inset-block-start: calc(100% + .5rem); }
+    .scale-track + .scale-legend { margin-block-start: 3rem; }
+  }
   .scale-legend { display: flex; justify-content: space-between; gap: 1rem; margin-block-start: .75rem; font-size: var(--text-small); color: var(--color-muted); font-variant-numeric: tabular-nums; }
 
   /* natural size from the SVG's width/height attributes; CSS only lets it shrink */
-  .shield { display: block; max-inline-size: 100%; block-size: auto; margin-block: 1rem; }
+  /* the box keeps the shield's place before the image is requested (420 x 118) */
+  .shield-box { max-inline-size: 26.25rem; aspect-ratio: 420 / 118; margin-block: 1rem; }
+  .shield { display: block; max-inline-size: 100%; block-size: auto; }
   .code { margin-block-start: 1.5rem; }
   .code-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
   .code-head h3 { margin: 0; font-size: var(--text-body); }
@@ -346,14 +357,15 @@
   /* tooltip: below the control (above it would cover the section heading), on hover and keyboard focus; "show" keeps it up after a copy */
   .tip-host { position: relative; border: 0; background: none; cursor: pointer; }
   .tip {
-    position: absolute; z-index: 5; inset-block-start: calc(100% + .25rem); inset-inline-start: 50%; translate: -50% 0;
+    position: absolute; z-index: 5; inset-block-start: calc(100% + .25rem); inset-inline-start: 50%;
     padding: .375rem .625rem; border-radius: .5rem; background: var(--color-ink); color: #fff;
     font-size: var(--text-small); line-height: 1.43; font-weight: 500; white-space: nowrap; text-decoration: none;
-    opacity: 0; transform: translateY(-.25rem); pointer-events: none;
-    transition: opacity 150ms var(--ease), transform 150ms var(--ease);
+    /* centred and lifted with `translate` only: the CSS build drops a `translate` that sits beside a `transform` */
+    translate: -50% -.25rem; opacity: 0; pointer-events: none;
+    transition: opacity 150ms var(--ease), translate 150ms var(--ease);
   }
-  .tip-host:focus-visible .tip, .tip[data-show] { opacity: 1; transform: none; }
-  @media (hover: hover) { .tip-host:hover .tip { opacity: 1; transform: none; } }
+  .tip-host:focus-visible .tip, .tip[data-show] { opacity: 1; translate: -50% 0; }
+  @media (hover: hover) { .tip-host:hover .tip { opacity: 1; translate: -50% 0; } }
   .copy-link .ico { position: relative; display: block; inline-size: 1.5rem; block-size: 1.5rem; }
   .copy-link .ico svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; transition: opacity 200ms var(--ease), transform 200ms var(--ease); }
   .copy-link .ico .ok { opacity: 0; transform: scale(.8); }
