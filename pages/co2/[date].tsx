@@ -14,7 +14,7 @@ import { CakeIcon, GiftIcon } from '../../components/ui/party-icons'
 import CopyButton, { useCopy } from '../../components/ui/copy-button'
 import CopyLink from '../../components/ui/copy-link'
 import SocialIcon from '../../components/ui/social-icons'
-import { getCo2Data, getCo2ByDate, getCo2Series, getCo2Range, type Co2Range, type Co2Row } from '../../lib/api'
+import { getCo2Data, getCo2ByDate, getCo2Series, getCo2Range, getLatest, type Co2Range, type Co2Row } from '../../lib/api'
 import { BASE_PATH, DATE_FORMAT, DEFAULT_DATE, SITE_NAME, WEBSITE_URL } from '../../lib/constants'
 
 // The shield animates through the <style> in the SVG itself. A browser keeps a decoded image and does
@@ -145,11 +145,15 @@ const CO2Page = ({ date, ppm, difference, latest, range }: Props) => {
   )
 }
 
+// LHCI_SAMPLE builds only the default and the latest date, enough for the Lighthouse check in CI
+// (.github/workflows/lighthouse.yml); the full site has a page for every date
 export const getStaticPaths: GetStaticPaths<Params> = async () => {
-  const co2Data = await getCo2Data()
+  const dates = process.env.LHCI_SAMPLE
+    ? [DEFAULT_DATE, (await getLatest()).date]
+    : (await getCo2Data()).map(({ date }) => date)
 
   return {
-    paths: co2Data.map(({ date }) => ({ params: { date } })),
+    paths: dates.map((date) => ({ params: { date } })),
     fallback: false,
   }
 }

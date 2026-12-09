@@ -37,3 +37,6 @@ yarn-*.log*
 
 # typescript
 *.tsbuildinfo
+
+# Lighthouse CI reports
+/.lighthouseci/

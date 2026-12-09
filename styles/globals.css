@@ -408,7 +408,6 @@
 }
 @keyframes settle { from { transform: scale(1.04); } to { transform: none; } }
 @keyframes rise { from { transform: translateY(.75rem); } to { transform: none; } }
-@keyframes reveal { from { opacity: 0; transform: translateY(.75rem); } to { opacity: 1; transform: none; } }
 @keyframes recede { to { opacity: .55; transform: scale(.985); } }
 @keyframes pop-in { from { opacity: 0; transform: translateY(-.25rem) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes pop-in-up { from { opacity: 0; transform: translateY(.25rem) scale(.98); } to { opacity: 1; transform: none; } }
@@ -504,14 +503,16 @@
 
 /* Scroll-linked motion (CSS scroll timelines; without support nothing animates and everything is
    visible). The home hero's picture (globe + cake) recedes and dims on its way out; the text and
-   form never dim. On the date page the sections below the first screen rise in as they enter:
-   the first screen (the figures) is never hidden. */
+   form never dim. On the date page the sections below the first screen rise in as they enter,
+   without a fade: text below the fold stays fully opaque, so contrast holds even for a reader or
+   an audit that never scrolls (Lighthouse measured the fade's half-transparent text as low
+   contrast). The first screen (the figures) is never hidden. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .app { timeline-scope: --hero; }
     .hero { view-timeline: --hero block; }
     .hero-globe-clip, .stage { animation: recede linear both; animation-timeline: --hero; animation-range: exit 0% exit 100%; }
-    .page .wrap > section:not(.bento) { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+    .page .wrap > section:not(.bento) { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
   }
 }
 
