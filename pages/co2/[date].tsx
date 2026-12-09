@@ -81,7 +81,7 @@ const CO2Page = ({ date, ppm }: Props) => {
         { name: 'description', content: 'Discover how much atmospheric carbon dioxide (CO₂) emissions have increased in your lifetime.' },
         { property: 'og:type', content: 'website' },
         { property: 'og:url', content: v.pageUrl },
-        { property: 'og:image', content: `${WEBSITE_URL}/img/co2birthdate-logo-x512.png` },
+        { property: 'og:image', content: `${WEBSITE_URL}/favicons/co2birthdate-logo-x512.png` },
         { property: 'og:title', content: v.title },
         { property: 'og:description', content: v.ogDescription },
       ]}

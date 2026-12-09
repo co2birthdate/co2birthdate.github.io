@@ -104,7 +104,7 @@ HomePage.Layout = (props) => Layout({
     { name: 'description', content: 'Discover how much atmospheric carbon dioxide (CO₂) emissions have increased in your lifetime.' },
     { property: 'og:type', content: 'website' },
     { property: 'og:url', content: WEBSITE_URL },
-    { property: 'og:image', content: `${WEBSITE_URL}/img/co2birthdate-logo-x512.png` },
+    { property: 'og:image', content: `${WEBSITE_URL}/favicons/co2birthdate-logo-x512.png` },
     { property: 'og:description', content: 'Discover how much atmospheric carbon dioxide (CO₂) emissions have increased in your lifetime.' },
   ],
   ...props,
