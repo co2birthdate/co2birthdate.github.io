@@ -54,6 +54,9 @@ const HomePage: PageWithLayout<Props> = ({ latestDate }) => {
             <img
               className="cake"
               src={`${BASE_PATH}/img/co2birthdatecake_min2.png`}
+              // phones get the 352px cut: the bytes before the first paint decide mobile LCP
+              srcSet={`${BASE_PATH}/img/co2birthdatecake-352.webp 352w, ${BASE_PATH}/img/co2birthdatecake-653.webp 653w`}
+              sizes="(min-width: 48rem) 30rem, 11rem"
               width="653"
               height="871"
               alt="birthday cake with smokestack candles"
