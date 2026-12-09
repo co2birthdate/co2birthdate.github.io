@@ -24,6 +24,9 @@ on:
 permissions:
   contents: read
 
+# Outside workflow_dispatch `inputs` is empty, and `inputs.deploy != false` is false there (an
+# expression compares null with false as 0 == 0), which skipped the deploy on push and schedule runs.
+
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -89,13 +92,13 @@ jobs:
           fi
 
       - uses: actions/upload-pages-artifact@v4
-        if: steps.check.outputs.build == 'true' && inputs.deploy != false
+        if: steps.check.outputs.build == 'true' && (github.event_name != 'workflow_dispatch' || inputs.deploy)
         with:
           path: out
 
   deploy:
     needs: build
-    if: needs.build.outputs.build == 'true' && inputs.deploy != false
+    if: needs.build.outputs.build == 'true' && (github.event_name != 'workflow_dispatch' || inputs.deploy)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
