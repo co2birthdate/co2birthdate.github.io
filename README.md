@@ -69,13 +69,11 @@ To preview the build at [localhost:3000](http://localhost:3000):
 npm start
 ```
 
-### Generate the sitemap
+### Sitemap
 
-Using the `npx` and npm package [`sitemap`](https://www.npmjs.com/package/sitemap), run a one-liner:
-
-```
-echo "https://co2birthdate.github.io/" > listofurls.txt && find out/co2 -name "*.html" -maxdepth 1 -type f | sed 's/^out/https:\/\/co2birthdate.github.io/' >> listofurls.txt && npx sitemap --index-base-url https://co2birthdate.github.io/ < listofurls.txt > out/sitemap.xml && rm -f listofurls.txt && gzip out/sitemap.xml
-```
+`public/sitemap.xml` lists only the home page, and `public/robots.txt` points to it. The date pages are
+left out on purpose: they share one template and differ only in their numbers, so search engines find
+them through links, not through the sitemap.
 
 ### Deploy to GitHub Pages
 

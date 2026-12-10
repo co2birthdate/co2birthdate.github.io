@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://co2birthdate.github.io/sitemap.xml
