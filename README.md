@@ -6,6 +6,8 @@ This is the repository where the **[co2birth.date](https://co2birthdate.github.i
 **[co2birth.date](https://co2birthdate.github.io/)** tells you how much atmospheric carbon dioxide (CO₂)
 has risen between any date since 1900 and the most recent measurement.
 
+[![The site on a desktop and a phone: picking a date, the chart and the badge, then PageSpeed Insights scores](.github/readme/demo.webp)](https://co2birthdate.github.io/)
+
 - Home page: [co2birthdate.github.io](https://co2birthdate.github.io/), where you pick a date
 - A date page, for example [co2birthdate.github.io/co2/1990-12-31](https://co2birthdate.github.io/co2/1990-12-31), shows:
   - the CO₂ level on that date and the most recent one, on an interactive chart of monthly means since 1900
