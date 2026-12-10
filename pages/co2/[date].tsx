@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { GetStaticPaths, GetStaticProps } from 'next'
 import { parse } from 'date-fns'
@@ -19,15 +19,29 @@ import { DATE_FORMAT, DEFAULT_DATE, SITE, WEBSITE_URL } from '../../lib/constant
 import { dateView, markerView } from '../../lib/date-view.mjs'
 import { FACTS } from '../../lib/facts'
 
-// The shield animates through the <style> in the SVG itself. A browser keeps a decoded image and does
-// not replay it on a reload (Safari shows the finished frame), so after mount the page asks for the
-// file with a throwaway query: a new image, which plays once. The server HTML has the plain <img> in
+// The shield animates through the <style> in the SVG itself, and the animation starts when the image
+// loads. So the page asks for the file only once half the box is on screen, or the reader who scrolls
+// down finds it already finished. A browser keeps a decoded image and does not replay it on a reload
+// (Safari shows the finished frame), so the request carries a throwaway query: a new image, which
+// plays once. The box keeps the shield's place meanwhile; the server HTML has the plain <img> in
 // <noscript>.
 const ShieldPreview = ({ src, alt }: { src: string; alt: string }) => {
+  const box = useRef<HTMLDivElement>(null)
   const [live, setLive] = useState<string | null>(null)
-  useEffect(() => { setLive(`${src}?${Date.now()}`) }, [src])
+  useEffect(() => {
+    const el = box.current
+    const load = () => setLive(`${src}?${Date.now()}`)
+    if (!el || typeof IntersectionObserver === 'undefined') return load()
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      io.disconnect()
+      load()
+    }, { threshold: 0.5 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [src])
   return (
-    <div className="shield-box">
+    <div ref={box} className="shield-box">
       {live && <img className="shield" src={live} width="420" height="118" alt={alt} />}
       <noscript><img className="shield" src={src} width="420" height="118" alt={alt} /></noscript>
     </div>

@@ -11,7 +11,7 @@ export default function AppDocument() {
         <link rel="icon" type="image/png" sizes="32x32" href={`${BASE_PATH}/favicons/favicon-32x32.png`} />
         <link rel="icon" type="image/png" sizes="16x16" href={`${BASE_PATH}/favicons/favicon-16x16.png`} />
         <link rel="apple-touch-icon" sizes="180x180" href={`${BASE_PATH}/favicons/apple-touch-icon.png`} />
-        <link rel="mask-icon" href={`${BASE_PATH}/favicon/safari-pinned-tab.svg`} color={THEME} />
+        <link rel="mask-icon" href={`${BASE_PATH}/favicons/safari-pinned-tab.svg`} color={THEME} />
         <meta name="msapplication-TileImage" content={`${BASE_PATH}/favicons/ms-icon-144x144.png`} />
         <meta name="msapplication-TileColor" content={THEME} />
         <meta name="theme-color" content={THEME} />
