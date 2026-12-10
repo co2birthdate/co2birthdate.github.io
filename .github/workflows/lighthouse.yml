@@ -14,7 +14,7 @@ name: lighthouse
 #   run to run.
 on:
   pull_request:
-    paths-ignore: ['**.md', 'plans/**', 'LICENSE']
+    paths-ignore: ['**.md', '.github/readme/**', 'plans/**', 'LICENSE']
   workflow_dispatch:
 
 permissions:

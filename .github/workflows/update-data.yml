@@ -8,7 +8,7 @@ name: update data and deploy
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'plans/**', 'LICENSE']
+    paths-ignore: ['**.md', '.github/readme/**', 'plans/**', 'LICENSE']
   schedule:
     - cron: '23 5 * * *'
   workflow_dispatch:

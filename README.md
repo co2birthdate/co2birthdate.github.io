@@ -80,8 +80,8 @@ echo "https://co2birthdate.github.io/" > listofurls.txt && find out/co2 -name "*
 ### Deploy to GitHub Pages
 
 The [update data and deploy](.github/workflows/update-data.yml) workflow publishes the site. It runs
-daily and when a change to the site is pushed to `main` (changes to Markdown files and `plans/` alone do not
-start it). When [dataops](https://github.com/co2birthdate/dataops) has new data or the code changed, it builds
+daily and when a change to the site is pushed to `main` (changes to Markdown files, README images in
+`.github/readme/` and `plans/` alone do not start it). When [dataops](https://github.com/co2birthdate/dataops) has new data or the code changed, it builds
 the site, deploys it to GitHub Pages, commits the new `dataops` submodule pointer and runs Lighthouse on the
 deployed site. To deploy without new data or code changes, run it by
 hand with "force":
