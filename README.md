@@ -2,47 +2,67 @@
 
 ## About this project
 
-This is the respository where the **[co2birth.date](https://co2birthdate.github.io/)** website lives.  
-**[co2birth.date](https://co2birthdate.github.io/)** tells you the difference of atmospheric carbon dioxide (CO₂) measurement on any date since 1900 and today.
+This is the repository where the **[co2birth.date](https://co2birthdate.github.io/)** website lives.
+**[co2birth.date](https://co2birthdate.github.io/)** tells you how much atmospheric carbon dioxide (CO₂)
+has risen between any date since 1900 and the most recent measurement.
+
+- Home page: [co2birthdate.github.io](https://co2birthdate.github.io/), where you pick a date
+- A date page, for example [co2birthdate.github.io/co2/1990-12-31](https://co2birthdate.github.io/co2/1990-12-31), shows:
+  - the CO₂ level on that date and the most recent one, on an interactive chart of monthly means since 1900
+  - the change in percent
+  - the share of all CO₂ people have emitted since 1850 that came after that date
+- A badge for any date, for example [co2birthdate.github.io/shields/1990-12-31.svg](https://co2birthdate.github.io/shields/1990-12-31.svg),
+  with HTML and Markdown code to put it on a website
+
+Data: [Scripps CO₂ Program](https://scrippsco2.ucsd.edu/) (Mauna Loa measurements from 1958) and the
+[Global Carbon Budget](https://globalcarbonbudget.org/), CC BY 4.0.
+
+The site is a static export of Next.js 16 with React 19, TypeScript and Tailwind CSS v4, served by GitHub Pages.
 
 ## Developer's notes
 
-### Refresh the data
+### Data
 
-The data is stored in a git repository that updates 1x weekly: : https://github.com/co2birthdate/dataops
+The CO₂ data lives in its own repository, [co2birthdate/dataops](https://github.com/co2birthdate/dataops),
+included here as the `dataops` git submodule. It updates once a week, on Sundays.
 
-This website needs to refresh the submodule before building.
-
+To pull the latest data into a local checkout:
 ```
+git submodule update --init
 git submodule foreach git pull origin main
+```
+
+The emissions since 1850 (`data/emissions.json`) come from Our World in Data's copy of the Global Carbon Budget,
+which updates once a year. After a new release, refresh it with
+```
+node scripts/update-emissions.mjs
 ```
 
 ### Prerequisites
 
-- [Node.js v20.9+](https://nodejs.org/en/download/)
+- [Node.js 22](https://nodejs.org/en/download/) (see `.nvmrc`)
 
 ### Run website locally
 
-Once you've forked/cloned/downloaded/etc the repository, install project dependencies with
+Install the dependencies:
 ```
 npm i
 ```
-then run
+then start the development server:
 ```
 npm run dev
 ```
-which will get a localhost up and running for development.  
-Navigate to [localhost:3000](http://localhost:3000) in your browser to see it in action/develop in the browser.
+and open [localhost:3000](http://localhost:3000).
 
-### To generate the site as static content
+### Build the static site
 
-To generate the website with static resources
 ```
 npm run export
 ```
-Because of the number of static pages, this can take some time.
+writes the site to `out/`: Next.js renders the home page and a template date page, then
+`scripts/stubs.mjs` writes a page for every date since 1900 from that template.
 
-To preview the website loaded from static resources (at [localhost:3000](http://localhost:3000))
+To preview the build at [localhost:3000](http://localhost:3000):
 ```
 npm start
 ```
@@ -55,14 +75,25 @@ Using the `npx` and npm package [`sitemap`](https://www.npmjs.com/package/sitema
 echo "https://co2birthdate.github.io/" > listofurls.txt && find out/co2 -name "*.html" -maxdepth 1 -type f | sed 's/^out/https:\/\/co2birthdate.github.io/' >> listofurls.txt && npx sitemap --index-base-url https://co2birthdate.github.io/ < listofurls.txt > out/sitemap.xml && rm -f listofurls.txt && gzip out/sitemap.xml
 ```
 
-### Deploy to github pages
+### Deploy to GitHub Pages
 
 The [update data and deploy](.github/workflows/update-data.yml) workflow publishes the site. It runs
-daily: when [dataops](https://github.com/co2birthdate/dataops) has new data, it builds the site,
-deploys it to GitHub Pages and commits the new `dataops` submodule pointer. To deploy code changes
-without new data, run it by hand with "force":
+daily and when a change to the site is pushed to `main` (changes to Markdown files and `plans/` alone do not
+start it). When [dataops](https://github.com/co2birthdate/dataops) has new data or the code changed, it builds
+the site, deploys it to GitHub Pages, commits the new `dataops` submodule pointer and runs Lighthouse on the
+deployed site. To deploy without new data or code changes, run it by
+hand with "force":
 ```
 gh workflow run update-data.yml -f force=true
+```
+
+### Lighthouse
+
+The [lighthouse](.github/workflows/lighthouse.yml) workflow checks every pull request: it builds a sample
+of the site and runs Lighthouse on the home page and two date pages, on mobile and on desktop, against the
+scores in `lighthouserc.json`. To run the same check locally on any running copy of the site:
+```
+scripts/lighthouse.sh http://localhost:3000 lighthouserc.json
 ```
 
 ## License
