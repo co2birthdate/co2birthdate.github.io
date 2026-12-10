@@ -8,6 +8,7 @@ name: update data and deploy
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'plans/**', 'LICENSE']
   schedule:
     - cron: '23 5 * * *'
   workflow_dispatch:
@@ -131,3 +132,58 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m "Update data to co2birthdate/dataops@${sha:0:7}"
           git push
+
+  # Lighthouse on the deployed site (lighthouserc.live.json); skipped when nothing was deployed.
+  live:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      # the latest date comes from dataops; the pointer commit lands in a parallel job
+      - name: move the submodule to the deployed dataops commit
+        if: needs.build.outputs.changed == 'true'
+        run: |
+          git -C dataops fetch --depth 1 origin "${{ needs.build.outputs.sha }}"
+          git -C dataops checkout --quiet "${{ needs.build.outputs.sha }}"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # Pages can answer 503 for a minute after a deploy, which fails Best Practices
+      - name: wait until the pages and their assets stop answering 5xx
+        run: |
+          base=https://co2birthdate.github.io
+          latest=$(node -p "require('./dataops/output_data/latest.json').date")
+          for _ in $(seq 24); do
+            urls="$base/ $base/co2/1990-12-31 $base/co2/$latest"
+            assets=$(curl -fsS "$base/" | grep -oE '(src|href)="/[^"]+\.(svg|png|webp|css|js)"' | cut -d'"' -f2 | sort -u || true)
+            for a in $assets; do urls="$urls $base$a"; done
+            ok=true
+            for u in $urls; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' "$u" || true)
+              case $code in 000|5*) echo "$code $u"; ok=false ;; esac
+            done
+            $ok && exit 0
+            sleep 5
+          done
+          echo "::error::the deployed site still answered 5xx after 2 minutes"
+          exit 1
+
+      - name: Lighthouse on the deployed site
+        run: scripts/lighthouse.sh https://co2birthdate.github.io lighthouserc.live.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-reports-live
+          path: .lighthouseci/
+          include-hidden-files: true
+          retention-days: 14
