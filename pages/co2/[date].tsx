@@ -7,7 +7,7 @@ import { parse } from 'date-fns'
 
 import Layout from '../../layouts/layout'
 import Shield from '../../components/shield'
-import ScaleBar from '../../components/ui/scale-bar'
+import Co2Chart from '../../components/ui/co2-chart'
 import SlideArrow from '../../components/ui/slide-arrow'
 import CountUp from '../../components/ui/count-up'
 import { CakeIcon, GiftIcon } from '../../components/ui/party-icons'
@@ -64,7 +64,6 @@ type Params = { date: string }
 const CO2Page = ({ date, ppm }: Props) => {
   const template = date === TEMPLATE
   const v = template ? markerView() : dateView(date, ppm, FACTS, SITE)
-  const { latest } = FACTS
 
   // where the browser has a native share sheet it replaces the three brand links (after mount,
   // so the server HTML always has the links)
@@ -99,14 +98,9 @@ const CO2Page = ({ date, ppm }: Props) => {
           </p>
 
           <section className="bento" aria-label="Your CO₂ numbers">
-            {/* two by two: then | now, the two changes since the date; the scale under them as context */}
-            <div className="tile tile--figure">
-              <span className="num mid"><CountUp value={ppm} text={v.ppmText} /></span>
-              <span className="cap"><strong>ppm CO<sub>2</sub></strong> on this date</span>
-            </div>
-            <div className="tile tile--figure">
-              <span className="num mid"><CountUp value={latest.ppm} text={latest.ppm.toFixed(1)} decimals={1} /></span>
-              <span className="cap"><strong>ppm CO<sub>2</sub></strong> <a href="https://scrippsco2.ucsd.edu/data/primary-mauna-loa-co2-record/" {...ext}>most recent measurement</a></span>
+            {/* the chart first, with then and now in its header; the two changes since the date under it */}
+            <div className="tile tile--wide">
+              <Co2Chart view={v} facts={FACTS} ppm={template ? 0 : ppm} />
             </div>
             <div className="tile tile--figure">
               <span className="num mid"><span className="mark"><CountUp value={template ? 0 : parseFloat(v.changeText)} text={v.changeText} decimals={1} signed suffix="%" /></span></span>
@@ -115,9 +109,6 @@ const CO2Page = ({ date, ppm }: Props) => {
             <div className={v.emittedClass}>
               <span className="num mid"><CountUp value={template ? 0 : parseFloat(v.emittedText) || 0} text={v.emittedText} suffix="%" /></span>
               <span className="cap">of all the <strong>CO<sub>2</sub></strong> people have emitted since 1850 came after this date</span>
-            </div>
-            <div className="tile tile--wide">
-              <ScaleBar view={v} facts={FACTS} />
             </div>
           </section>
 

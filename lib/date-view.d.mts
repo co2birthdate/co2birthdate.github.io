@@ -1,5 +1,6 @@
 export type Row = { date: string; ppm: number }
-export type Facts = { latest: Row; range: { min: Row; max: Row }; emitted: [number, number][] }
+export type Chart = { start: string; ppm: number[]; lo: number; hi: number }
+export type Facts = { latest: Row; range: { min: Row; max: Row }; emitted: [number, number][]; chart: Chart }
 export type Site = { url: string; name: string; base: string }
 export type DateView = {
   date: string
@@ -8,11 +9,9 @@ export type DateView = {
   ogDescription: string
   ppmText: string
   changeText: string
-  scaleLabel: string
-  fillStart: string
-  fillSize: string
-  pinStart: string
-  pinClass: string
+  chartLabel: string
+  chartX: string
+  chartY: string
   shieldSrc: string
   shieldAlt: string
   codeHtml: string
